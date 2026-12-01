@@ -28,7 +28,7 @@ class ArenaSimulation:
         self.controller = G1MotionController(self.model)
         self.last_event: SimulationEvent | None = None
         self.safety_latched = False
-        self._renderer: mujoco.Renderer | None = None
+        self._renderers: dict[tuple[int, int], mujoco.Renderer] = {}
         self.reset()
 
     @property
@@ -65,6 +65,8 @@ class ArenaSimulation:
     def submit_event(self, event: SimulationEvent | dict[str, Any]) -> SimulationEvent:
         """示例事件适配器；正式项目中可由独立决策模块替代本映射。"""
         parsed = event if isinstance(event, SimulationEvent) else SimulationEvent.from_dict(event)
+        if self.safety_latched:
+            return parsed
         self.last_event = parsed
         if parsed.event in {"emergency_stop", "obstacle_detected"} and parsed.confidence >= 0.5:
             self.safety_latched = True
@@ -98,15 +100,18 @@ class ArenaSimulation:
         }
 
     def render(self, camera: str = "overview", width: int = 1280, height: int = 720) -> np.ndarray:
-        if self._renderer is None:
-            self._renderer = mujoco.Renderer(self.model, height=height, width=width)
-        self._renderer.update_scene(self.data, camera=camera)
-        return self._renderer.render().copy()
+        key = (int(width), int(height))
+        renderer = self._renderers.get(key)
+        if renderer is None:
+            renderer = mujoco.Renderer(self.model, height=height, width=width)
+            self._renderers[key] = renderer
+        renderer.update_scene(self.data, camera=camera)
+        return renderer.render().copy()
 
     def close(self) -> None:
-        if self._renderer is not None:
-            self._renderer.close()
-            self._renderer = None
+        for renderer in self._renderers.values():
+            renderer.close()
+        self._renderers.clear()
 
     def __enter__(self) -> "ArenaSimulation":
         return self

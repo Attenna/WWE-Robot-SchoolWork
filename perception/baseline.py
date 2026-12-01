@@ -91,12 +91,19 @@ class ColorContourDetector:
         kernel = np.ones((3, 3), dtype=np.uint8)
         detections: list[HandDetection] = []
 
-        for fan_id, world, u, v, _ in self._hand_priors:
-            crop = self._crop(hsv, u, v, self._hand_radius)
+        for fan_id, world, u, v, depth in self._hand_priors:
+            # 按手部球体的透视尺寸收紧颜色窗口，避开邻近的脸和衣袖。
+            focal = self.height / (2 * math.tan(math.radians(self.camera.fovy_deg) / 2))
+            radius = min(self._hand_radius, math.ceil(0.095 * focal / depth))
+            crop = self._crop(hsv, u, v, radius)
             if crop is None:
                 continue
             roi, x1, y1 = crop
             mask = cv2.inRange(roi, SKIN_LOWER, SKIN_UPPER)
+            # 只从肤色像素向相邻低饱和高光扩展，补回受强光照射的掌心。
+            highlights = cv2.inRange(roi, (0, 0, 175), (179, 42, 255))
+            adjacent = cv2.dilate(mask, kernel, iterations=max(1, radius // 3))
+            mask |= highlights & adjacent
             mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
             mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
             contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)

@@ -13,6 +13,8 @@
 ## 1. 快速开始（仿真）
 
 ```python
+import math
+from run_demo import start_action
 from g1_arena import ArenaSimulation
 from perception import create_perception
 
@@ -25,9 +27,8 @@ with ArenaSimulation() as sim:
     )
 
     # 演示：走到互动带中间观众前，再挥手
-    sim.execute("walk", target=[-6.68, -2.45, 0.79], speed=1.0)
-    sim.step(600)
-    sim.execute("wave", duration=4.0)
+    start_action(sim, "interaction")
+    sim.step(math.floor(sim.controller.route.wave / sim.timestep))
 
     for _ in range(480):
         sim.step()
@@ -178,7 +179,7 @@ events = perception.process(frame_rgb, timestamp, robot_palms)
   "confidence": 0.92,
   "timestamp": 4.69,
   "source": "vision",
-  "position": [-6.68, -3.02, 1.3],
+  "position": [-17.113, 3.02, 1.3],
   "intensity": null,
   "metadata": {
     "fan_id": "fan_int_neg_3",
@@ -189,8 +190,8 @@ events = perception.process(frame_rgb, timestamp, robot_palms)
     "bbox": [653, 346, 693, 364],
     "track_id": null,
     "camera": "interaction_neg",
-    "fan_hand": [-6.68, -3.02, 1.3],
-    "robot_palm": [-6.73, -2.93, 1.09]
+    "fan_hand": [-17.113, 3.02, 1.3],
+    "robot_palm": [-17.171, 2.976, 1.09]
   }
 }
 ```
@@ -285,4 +286,4 @@ perception = VisionPerception(MyDetector(), camera="interaction_neg")
 - 当前只保证合成场景；真实 WWE/体育馆素材因版权没有纳入训练/评估。
 - `color` 基线依赖固定机位和清单 ROI，不是通用检测器。
 - `high_five` 只进入 `last_event`；`Action.HIGH_FIVE` / 决策映射未实现。
-- 只实现 `-y` 侧互动前排；`+y` 侧后续镜像。
+- 互动前排在正 y 侧，相机名沿用 interaction_neg。

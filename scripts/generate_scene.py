@@ -6,39 +6,48 @@ from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from g1_arena.config import (  # noqa: E402
+    AISLE_CENTER_X,
+    AISLE_HALF_LENGTH,
+    ROBOT_START, RING_APPROACH,
+    STAGE_SCREEN_X,
+    STAGE_TRUSS_X,
+    STAGE_X,
+)
+
 OUTPUT = ROOT / "assets" / "unitree_g1" / "arena.xml"
 OUTPUT_MANIFEST = ROOT / "assets" / "unitree_g1" / "scene_manifest.json"
 
-AISLE_CENTER_X = -7.60
-AISLE_HALF_LENGTH = 3.85
 AISLE_HALF_WIDTH = 1.10
 AISLE_X_MIN = AISLE_CENTER_X - AISLE_HALF_LENGTH
 AISLE_X_MAX = AISLE_CENTER_X + AISLE_HALF_LENGTH
 AISLE_TOP_Z = 0.08
 
-# 互动带：通道边缘到第一排护栏之间、机器人可以离开通道走进去的地带。
-# 两侧各有一侧看台；当前先实现截图里的 -y 侧，后续可按 side 参数镜像。
-INTERACTION_X_MIN = AISLE_X_MIN + 2.15  # 避开入口舞台
-INTERACTION_X_MAX = AISLE_X_MAX - 1.05  # 避开擂台台阶
-INTERACTION_ZONE_Y_MIN = -3.10
-INTERACTION_ZONE_Y_MAX = -1.20
-INTERACTION_BARRICADE_Y = INTERACTION_ZONE_Y_MIN
-INTERACTION_FAN_Y = -3.65
-INTERACTION_HAND_Y = -3.02
+GROUP_X = ROBOT_START[0] + (RING_APPROACH[0] - ROBOT_START[0]) / 3
+INTERACTION_X_MIN = GROUP_X - 2.25
+INTERACTION_X_MAX = GROUP_X + 2.25
+INTERACTION_ZONE_Y_MIN = 1.20
+INTERACTION_ZONE_Y_MAX = 3.10
+INTERACTION_BARRICADE_Y = INTERACTION_ZONE_Y_MAX
+INTERACTION_FAN_Y = 3.65
+INTERACTION_HAND_Y = 3.02
 INTERACTION_HAND_Z = 1.30
-INTERACTION_SIGN_Y = -3.05
+INTERACTION_SIGN_Y = 3.05
 INTERACTION_SIGN_Z = 1.85
-INTERACTION_SIGN_LOW_Y = -3.30
+INTERACTION_SIGN_LOW_Y = 3.30
 INTERACTION_SIGN_LOW_Z = 1.15
-INTERACTION_HAND_DOWN_Y = -3.62
+INTERACTION_HAND_DOWN_Y = 3.62
 INTERACTION_HAND_DOWN_Z = 0.95
 INTERACTION_ZONE_Z_MAX = 2.10
-INTERACTION_FAN_COUNT = max(4, int((INTERACTION_X_MAX - INTERACTION_X_MIN) / 0.80) + 1)
+INTERACTION_FAN_COUNT = 6
 # (sign_raised, hand_reaching)；fan_int_neg_3 是演示用的正样本。
 INTERACTION_VARIANTS = [
     (True, True),
@@ -112,10 +121,10 @@ class CameraSpec:
 
 
 CAMERAS = [
-    CameraSpec("overview", (-13.5, -12.5, 9.0), (-2.2, 0.0, 0.9), 52),
-    CameraSpec("entrance", (-13.8, 4.2, 4.0), (-6.3, 0.0, 1.0), 55),
+    CameraSpec("overview", (-31.0, -22.0, 14.0), (-11.5, 0.0, 0.9), 54),
+    CameraSpec("entrance", (-29.0, 5.5, 4.5), (-22.0, 0.0, 1.0), 55),
     CameraSpec("ringside", (6.8, -8.0, 4.8), (-0.5, 0.0, 1.0), 52),
-    CameraSpec("interaction_neg", (-10.4, -0.9, 2.8), (-6.1, -3.1, 1.05), 65),
+    CameraSpec("interaction_neg", (GROUP_X + 1.5, 0.4, 3.8), (GROUP_X, 3.1, 1.2), 50),
 ]
 
 
@@ -155,7 +164,7 @@ def interaction_fan_xs() -> list[float]:
 def interaction_hand(x: float, hand_reaching: bool) -> tuple[float, float, float]:
     if hand_reaching:
         return x, INTERACTION_HAND_Y, INTERACTION_HAND_Z
-    return x + 0.20, INTERACTION_FAN_Y + 0.03, INTERACTION_HAND_DOWN_Z
+    return x + 0.20, INTERACTION_FAN_Y - 0.03, INTERACTION_HAND_DOWN_Z
 
 
 def interaction_sign(x: float, sign_raised: bool) -> tuple[float, float, float]:
@@ -180,27 +189,33 @@ def interaction_fan(
     sign_x, sign_y, sign_z = interaction_sign(x, sign_raised)
     if hand_reaching:
         arm_start = (x, y, 1.25)
-        arm_end = (hand_x, hand_y + 0.04, hand_z - 0.02)
+        arm_end = (hand_x, hand_y - 0.04, hand_z - 0.02)
     else:
         arm_start = (x + 0.18, y, 1.25)
-        arm_end = (hand_x, hand_y - 0.03, hand_z + 0.03)
+        arm_end = (hand_x, hand_y + 0.03, hand_z + 0.03)
     return [
-        geom(name + "_legs", f'type="capsule" fromto="{x:.2f} {y:.2f} 0.04 {x:.2f} {y:.2f} 0.58" size="0.12" rgba="0.08 0.10 0.16 1" {common}'),
-        geom(name + "_body", f'type="capsule" pos="{x:.2f} {y:.2f} 0.95" size="0.17 0.30" rgba="{color}" {common}'),
-        geom(name + "_head", f'type="sphere" pos="{x:.2f} {y:.2f} 1.55" size="0.14" rgba="0.72 0.52 0.38 1" {common}'),
+        geom(name + "_legs", f'type="capsule" fromto="{x:.3f} {y:.3f} 0.04 {x:.3f} {y:.3f} 0.58" size="0.12" rgba="0.08 0.10 0.16 1" {common}'),
+        geom(name + "_body", f'type="capsule" pos="{x:.3f} {y:.3f} 0.95" size="0.17 0.30" rgba="{color}" {common}'),
+        geom(name + "_head", f'type="sphere" pos="{x:.3f} {y:.3f} 1.55" size="0.14" rgba="0.72 0.52 0.38 1" {common}'),
         geom(
             name + "_arm",
-            f'type="capsule" fromto="{arm_start[0]:.2f} {arm_start[1]:.2f} {arm_start[2]:.2f} '
-            f'{arm_end[0]:.2f} {arm_end[1]:.2f} {arm_end[2]:.2f}" size="0.055" rgba="{color}" {common}',
+            f'type="capsule" fromto="{arm_start[0]:.3f} {arm_start[1]:.3f} {arm_start[2]:.3f} '
+            f'{arm_end[0]:.3f} {arm_end[1]:.3f} {arm_end[2]:.3f}" size="0.055" rgba="{color}" {common}',
         ),
-        geom(name + "_hand", f'type="sphere" pos="{hand_x:.2f} {hand_y:.2f} {hand_z:.2f}" size="0.075" rgba="0.78 0.58 0.42 1" {common}'),
-        geom(name + "_sign", f'type="box" pos="{sign_x:.2f} {sign_y:.2f} {sign_z:.2f}" size="0.22 0.02 0.15" rgba="{sign_color}" {common}'),
+        geom(name + "_hand", f'type="sphere" pos="{hand_x:.3f} {hand_y:.3f} {hand_z:.3f}" size="0.075" rgba="0.78 0.58 0.42 1" {common}'),
+        geom(name + "_sign", f'type="box" pos="{sign_x:.3f} {sign_y:.3f} {sign_z:.3f}" size="0.22 0.02 0.15" rgba="{sign_color}" {common}'),
         geom(
             name + "_sign_handle",
-            f'type="capsule" fromto="{x:.2f} {y + 0.05:.2f} 1.10 {sign_x:.2f} {sign_y:.2f} {sign_z - 0.15:.2f}" '
+            f'type="capsule" fromto="{x:.3f} {y - 0.05:.3f} 1.10 {sign_x:.3f} {sign_y:.3f} {sign_z - 0.15:.3f}" '
             f'size="0.02" rgba="0.35 0.32 0.28 1" {common}',
         ),
     ]
+
+
+def interaction_dock() -> list[float]:
+    # 机器人转向正 y 侧观众，让右掌对准中间伸出的手。
+    x = interaction_fan_xs()[INTERACTION_FAN_COUNT // 2]
+    return [round(x - 0.13, 3), INTERACTION_HAND_Y - 0.52, 0.79]
 
 
 def interaction_group() -> list[str]:
@@ -210,13 +225,15 @@ def interaction_group() -> list[str]:
     zone_half_y = 0.5 * (INTERACTION_ZONE_Y_MAX - INTERACTION_ZONE_Y_MIN)
     out = [
         '    <!-- 入场通道旁的互动前排：站立观众、手/应援牌、互动带边界 -->',
-        geom("barricade_int_neg", f'type="box" pos="{center:.2f} {INTERACTION_BARRICADE_Y:.2f} 0.50" size="{half_length:.2f} 0.06 0.50" rgba="0.12 0.16 0.25 1" contype="0" conaffinity="0"'),
-        geom("barricade_int_neg_top", f'type="box" pos="{center:.2f} {INTERACTION_BARRICADE_Y:.2f} 1.02" size="{half_length:.2f} 0.07 0.03" material="steel" contype="0" conaffinity="0"'),
-        geom("interaction_zone_edge_aisle", f'type="box" pos="{center:.2f} {INTERACTION_ZONE_Y_MAX:.2f} 0.02" size="{half_length:.2f} 0.03 0.006" material="green_led" contype="0" conaffinity="0"'),
-        geom("interaction_zone_edge_barricade", f'type="box" pos="{center:.2f} {INTERACTION_BARRICADE_Y:.2f} 0.02" size="{half_length:.2f} 0.03 0.006" material="green_led" contype="0" conaffinity="0"'),
-        geom("interaction_zone_end_west", f'type="box" pos="{INTERACTION_X_MIN:.2f} {zone_center_y:.2f} 0.02" size="0.03 {zone_half_y:.2f} 0.006" material="green_led" contype="0" conaffinity="0"'),
-        geom("interaction_zone_end_east", f'type="box" pos="{INTERACTION_X_MAX:.2f} {zone_center_y:.2f} 0.02" size="0.03 {zone_half_y:.2f} 0.006" material="green_led" contype="0" conaffinity="0"'),
+        geom("barricade_int_neg", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 0.50" size="{half_length:.3f} 0.06 0.50" rgba="0.12 0.16 0.25 1" contype="0" conaffinity="0"'),
+        geom("barricade_int_neg_top", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 1.02" size="{half_length:.3f} 0.07 0.03" material="steel" contype="0" conaffinity="0"'),
+        geom("interaction_zone_edge_aisle", f'type="box" pos="{center:.3f} {INTERACTION_ZONE_Y_MIN:.3f} 0.02" size="{half_length:.3f} 0.03 0.006" material="green_led" contype="0" conaffinity="0"'),
+        geom("interaction_zone_edge_barricade", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 0.02" size="{half_length:.3f} 0.03 0.006" material="green_led" contype="0" conaffinity="0"'),
+        geom("interaction_zone_end_west", f'type="box" pos="{INTERACTION_X_MIN:.3f} {zone_center_y:.3f} 0.02" size="0.03 {zone_half_y:.3f} 0.006" material="green_led" contype="0" conaffinity="0"'),
+        geom("interaction_zone_end_east", f'type="box" pos="{INTERACTION_X_MAX:.3f} {zone_center_y:.3f} 0.02" size="0.03 {zone_half_y:.3f} 0.006" material="green_led" contype="0" conaffinity="0"'),
     ]
+    dock = interaction_dock()
+    out.append(geom("interaction_guide", f'type="box" pos="{dock[0]:.3f} {dock[1]/2:.3f} 0.101" size="0.04 {dock[1]/2:.3f} 0.005" material="green_led" contype="0" conaffinity="0"'))
     for index, x in enumerate(interaction_fan_xs()):
         sign_raised, hand_reaching = INTERACTION_VARIANTS[index % len(INTERACTION_VARIANTS)]
         out.extend(
@@ -259,22 +276,22 @@ def build() -> str:
         '    <light name="key" pos="-3 -3 9" dir="0 0 -1" directional="true" diffuse="0.75 0.82 1"/>',
         '    <light name="fill" pos="-5 5 7" dir="0 0 -1" directional="true" diffuse="0.50 0.55 0.70"/>',
         '    <light name="ring_spot" pos="0 0 7" dir="0 0 -1" directional="false" attenuation="0.05 0.02 0.005" diffuse="1 0.92 0.80"/>',
-        geom("arena_floor", 'type="plane" pos="0 0 -0.01" size="30 24 0.1" material="arena_floor"'),
-        '    <!-- 入场通道与舞台：x 轴正方向通向擂台 -->',
-        geom("entrance_aisle", f'type="box" pos="{AISLE_CENTER_X} 0 0.035" size="{AISLE_HALF_LENGTH} {AISLE_HALF_WIDTH} 0.045" rgba="0.10 0.13 0.22 1"'),
-        geom("aisle_center", f'type="box" pos="{AISLE_CENTER_X} 0 0.083" size="{AISLE_HALF_LENGTH} 0.055 0.006" material="blue_led" contype="0" conaffinity="0"'),
-        geom("aisle_edge_left", f'type="box" pos="{AISLE_CENTER_X} 1.12 0.10" size="{AISLE_HALF_LENGTH} 0.045 0.10" material="blue_led" contype="0" conaffinity="0"'),
-        geom("aisle_edge_right", f'type="box" pos="{AISLE_CENTER_X} -1.12 0.10" size="{AISLE_HALF_LENGTH} 0.045 0.10" material="red_led" contype="0" conaffinity="0"'),
-        geom("entrance_stage", 'type="box" pos="-11.60 0 0.16" size="1.70 2.60 0.16" rgba="0.07 0.09 0.15 1"'),
-        geom("stage_screen", 'type="box" pos="-12.55 0 2.05" size="0.12 1.55 0.90" material="blue_led" contype="0" conaffinity="0"'),
-        geom("stage_screen_inner", 'type="box" pos="-12.40 0 2.05" size="0.025 1.35 0.72" rgba="0.015 0.025 0.07 1" contype="0" conaffinity="0"'),
-        geom("stage_logo_vertical", 'type="box" pos="-12.36 0 2.05" size="0.018 0.13 0.50" material="red_led" contype="0" conaffinity="0"'),
-        geom("stage_logo_horizontal", 'type="box" pos="-12.35 0 2.05" size="0.018 0.58 0.13" material="red_led" contype="0" conaffinity="0"'),
+        geom("arena_floor", 'type="plane" pos="0 0 -0.01" size="40 24 0.1" material="arena_floor"'),
+        '    <!-- 加长入场通道：有效行走路径 20 m，默认 40 s 完成 -->',
+        geom("entrance_aisle", f'type="box" pos="{AISLE_CENTER_X:.2f} 0 0.035" size="{AISLE_HALF_LENGTH:.2f} 1.10 0.045" rgba="0.10 0.13 0.22 1"'),
+        geom("aisle_center", f'type="box" pos="{AISLE_CENTER_X:.2f} 0 0.083" size="{AISLE_HALF_LENGTH - 0.05:.2f} 0.055 0.006" material="blue_led" contype="0" conaffinity="0"'),
+        geom("aisle_edge_left", f'type="box" pos="{AISLE_CENTER_X:.2f} 1.12 0.10" size="{AISLE_HALF_LENGTH:.2f} 0.045 0.10" material="blue_led" contype="0" conaffinity="0"'),
+        geom("aisle_edge_right", f'type="box" pos="{AISLE_CENTER_X:.2f} -1.12 0.10" size="{AISLE_HALF_LENGTH:.2f} 0.045 0.10" material="red_led" contype="0" conaffinity="0"'),
+        geom("entrance_stage", f'type="box" pos="{STAGE_X:.2f} 0 0.16" size="1.70 2.60 0.16" rgba="0.07 0.09 0.15 1"'),
+        geom("stage_screen", f'type="box" pos="{STAGE_SCREEN_X:.2f} 0 2.05" size="0.12 1.55 0.90" material="blue_led" contype="0" conaffinity="0"'),
+        geom("stage_screen_inner", f'type="box" pos="{STAGE_SCREEN_X + 0.15:.2f} 0 2.05" size="0.025 1.35 0.72" rgba="0.015 0.025 0.07 1" contype="0" conaffinity="0"'),
+        geom("stage_logo_vertical", f'type="box" pos="{STAGE_SCREEN_X + 0.19:.2f} 0 2.05" size="0.018 0.13 0.50" material="red_led" contype="0" conaffinity="0"'),
+        geom("stage_logo_horizontal", f'type="box" pos="{STAGE_SCREEN_X + 0.20:.2f} 0 2.05" size="0.018 0.58 0.13" material="red_led" contype="0" conaffinity="0"'),
     ]
     for side in (-1, 1):
-        out.append(geom(f"stage_truss_{side}", f'type="box" pos="-11.85 {side * 1.90} 1.85" size="0.13 0.13 1.85" material="steel" contype="0" conaffinity="0"'))
+        out.append(geom(f"stage_truss_{side}", f'type="box" pos="{STAGE_TRUSS_X:.2f} {side * 1.90} 1.85" size="0.13 0.13 1.85" material="steel" contype="0" conaffinity="0"'))
     out.extend([
-        geom("stage_truss_top", 'type="box" pos="-11.85 0 3.65" size="0.13 2.03 0.13" material="steel" contype="0" conaffinity="0"'),
+        geom("stage_truss_top", f'type="box" pos="{STAGE_TRUSS_X:.2f} 0 3.65" size="0.13 2.03 0.13" material="steel" contype="0" conaffinity="0"'),
         '    <!-- 20 英尺级四边擂台；台面含围裙约 6.7 米见方 -->',
         geom("ring_base", 'type="box" pos="0 0 0.50" size="3.35 3.35 0.50" material="apron"'),
         geom("ring_canvas", 'type="box" pos="0 0 1.015" size="3.35 3.35 0.025" material="canvas" friction="0.9 0.02 0.01"'),
@@ -363,7 +380,8 @@ def build_manifest(xml: str, scene_hash: str | None = None) -> dict[str, object]
             "top_z": AISLE_TOP_Z,
         },
         "interaction_zone": {
-            "side": "neg",
+            "side": "pos",
+            "dock": interaction_dock(),
             "x": [round(INTERACTION_X_MIN, 3), round(INTERACTION_X_MAX, 3)],
             "y": [INTERACTION_ZONE_Y_MIN, INTERACTION_ZONE_Y_MAX],
             "z": [0.0, INTERACTION_ZONE_Z_MAX],
@@ -382,8 +400,8 @@ def build_manifest(xml: str, scene_hash: str | None = None) -> dict[str, object]
 
 if __name__ == "__main__":
     xml = build()
-    OUTPUT.write_text(xml, encoding="utf-8", newline="\r\n")
+    OUTPUT.write_text(xml, encoding="utf-8", newline="\n")
     manifest = build_manifest(xml)
-    OUTPUT_MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\r\n")
+    OUTPUT_MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"已生成场景：{OUTPUT}")
     print(f"已生成清单：{OUTPUT_MANIFEST}")

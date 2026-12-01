@@ -1,5 +1,8 @@
 # 互动区（interaction zone）定义与 CV 约定
 
+绿色引导带从通道中心线横向延伸至停靠点 (-17.243, 2.50, 0.79)。机器人到这段标记的平面距离进入 **0.75 米** 后才开始减速。横向位置和朝向使用五次平滑曲线过渡，停靠时基座静止，机器人朝向为绕 z 轴 135°。4 秒互动窗口内由感知状态机上报击掌；窗口结束后撤回中心线，沿 +x 继续入场。事件漏检时仍会按时离开。
+
+
 本文档定义《智能交互机器人项目介绍》中“展示模拟观众的手和观众的牌子”的准确位置，避免把它理解成看台座位区。
 
 ## 定义
@@ -7,7 +10,7 @@
 互动区是**入场通道边缘到第一排护栏之间、机器人可以离开通道走进去的地带**。观众站在护栏后，把手和应援牌伸到互动区边界；机器人在互动区内与观众击掌。
 
 - 互动区不是看台座位，不在观众席内部。
-- 当前先实现截图中的 `-y` 侧；`+y` 侧后续按同一套参数镜像。
+- 互动前排位于正 y 侧。`interaction_neg` 和观众 ID 沿用原接口名称。
 - 通道、看台、互动前排的坐标只以 `assets/unitree_g1/scene_manifest.json` 为准；CV 和数据集不要硬编码，测试校验清单与生成脚本一致。
 
 ## 当前几何
@@ -16,18 +19,18 @@
 
 | 对象 | 当前值 | 说明 |
 |---|---|---|
-| 入场通道 | x `[-11.45, -3.75]`，y `[-1.10, 1.10]`，台面 z≈0.08 | 原场景不变 |
-| 互动带 | x `[-9.30, -4.80]`，y `[-3.10, -1.20]`，z `[0, 2.10]` | 机器人可进入；CV ROI |
-| 互动护栏 | y=`-3.10`，高 1.0 | 观众伸手的边界 |
-| 站立观众 | y=`-3.65`，6 人 | `fan_int_neg_0` … `fan_int_neg_5`；含举牌/落牌、伸手/收手变体 |
-| 手（伸手） | y=`-3.02`，z=`1.30` | `hand_reaching=true`；独立 `*_hand` geom |
-| 手（收手） | y≈`-3.62`，z≈`0.95` | `hand_reaching=false`；护栏后/下方，通常不可见 |
-| 应援牌（举起） | y=`-3.05`，z=`1.85` | `sign_raised=true`；独立 `*_sign` geom |
-| 应援牌（放下） | y≈`-3.30`，z≈`1.15` | `sign_raised=false`；护栏后，部分可见 |
+| 入场通道 | x `[-25.85, -3.75]`，y `[-1.10, 1.10]`，台面 z≈0.08 | 原场景不变 |
+| 互动带 | x `[-19.733, -15.233]`，y `[1.20, 3.10]`，z `[0, 2.10]` | 机器人可进入；CV ROI |
+| 互动护栏 | y=`3.10`，高 1.0 | 观众伸手的边界 |
+| 站立观众 | y=`3.65`，6 人 | `fan_int_neg_0` … `fan_int_neg_5`；含举牌/落牌、伸手/收手变体 |
+| 手（伸手） | y=`3.02`，z=`1.30` | `hand_reaching=true`；独立 `*_hand` geom |
+| 手（收手） | y≈`3.62`，z≈`0.95` | `hand_reaching=false`；护栏后/下方，通常不可见 |
+| 应援牌（举起） | y=`3.05`，z=`1.85` | `sign_raised=true`；独立 `*_sign` geom |
+| 应援牌（放下） | y≈`3.30`，z≈`1.15` | `sign_raised=false`；护栏后，部分可见 |
 | 正样本 | `fan_int_neg_3` | 举牌 + 伸手；`run_demo --action interaction` 使用 |
 | CV 相机 | `interaction_neg` | 覆盖互动前排和机器人 |
 
-互动带长度由通道长度推导：`INTERACTION_X_MIN = AISLE_X_MIN + 2.15`，`INTERACTION_X_MAX = AISLE_X_MAX - 1.05`。人数按约 0.8 m 间距计算。最新版通道加长后，重新运行生成脚本即可，CV 不需要改坐标。
+互动带的 x 范围固定为 [-19.733, -15.233] 米，共 6 名站立观众。生成器将锚点和相机标定写入清单，供检测和数据集渲染共用。
 
 ## 场景清单
 
@@ -43,14 +46,14 @@
   "schema_version": 1,
   "scene_hash": "…",
   "interaction_zone": {
-    "side": "neg",
-    "x": [-9.3, -4.8],
-    "y": [-3.1, -1.2],
+    "side": "pos",
+    "x": [-19.733, -15.233],
+    "y": [1.2, 3.1],
     "z": [0.0, 2.1],
-    "barricade_y": -3.1,
-    "hand_y": -3.02,
+    "barricade_y": 3.1,
+    "hand_y": 3.02,
     "hand_z": 1.3,
-    "sign_y": -3.05,
+    "sign_y": 3.05,
     "sign_z": 1.85
   },
   "fans": [
@@ -59,20 +62,20 @@
       "hand_side": "raised",
       "hand_reaching": true,
       "sign_raised": true,
-      "hand": [-8.9, -3.02, 1.3],
-      "sign": [-8.9, -3.05, 1.85],
+      "hand": [-19.333, 3.02, 1.3],
+      "sign": [-19.333, 3.05, 1.85],
       "hand_geom": "fan_int_neg_0_hand",
       "sign_geom": "fan_int_neg_0_sign"
     }
   ],
   "cameras": {
     "interaction_neg": {
-      "pos": [-10.4, -0.9, 2.8],
-      "fovy_deg": 65,
+      "pos": [-15.98333, 0.4, 3.8],
+      "fovy_deg": 50,
       "width": 1280,
       "height": 720,
       "R_wc": [[…]],
-      "t_wc": [-10.4, -0.9, 2.8],
+      "t_wc": [-15.98333, 0.4, 3.8],
       "K": [[…]]
     }
   }
@@ -109,14 +112,14 @@ CV 只提交结构化事件，不直接写关节。`perception.GroundTruthPercep
   "confidence": 0.92,
   "timestamp": 12.4,
   "source": "ground_truth",
-  "position": [-6.68, -3.02, 1.3],
+  "position": [-17.113, 3.02, 1.3],
   "metadata": {
     "fan_id": "fan_int_neg_3",
     "hand": "raised",
     "robot_hand": "right",
     "distance_m": 0.24,
-    "fan_hand": [-6.68, -3.02, 1.3],
-    "robot_palm": [-6.73, -2.93, 1.09],
+    "fan_hand": [-17.113, 3.02, 1.3],
+    "robot_palm": [-17.171, 2.976, 1.09],
     "mode": "ground_truth"
   }
 }
@@ -153,7 +156,7 @@ for event in perception.poll(sim):
 
 ```json
 {
-  "world": [-6.68, -3.02, 1.3],
+  "world": [-17.113, 3.02, 1.3],
   "bbox": [165, 115, 171, 121],
   "keypoint": [168.0, 118.1],
   "keypoint_visible": true,
@@ -197,4 +200,4 @@ manifest, frames = load_dataset("output/cv_dataset")
 4. ~~传统颜色/轮廓基线 + 数据集/事件指标~~（已完成，见 `perception/baseline.py`、`scripts/eval_baseline.py`）。
 5. 视基线指标决定是否上 YOLO/关键点模型；模型必须能输出 `HandDetection.world` 和 `fan_id`。
 6. `high_five` 事件接入决策/控制，新增 `Action.HIGH_FIVE` 或临时映射到 `WAVE`。
-7. 镜像 `+y` 侧，并按最新版通道长度重新生成清单。
+7. 按需扩展至 `-y` 侧，并按最新版通道长度重新生成清单。

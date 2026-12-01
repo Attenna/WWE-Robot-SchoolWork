@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 import time
@@ -13,6 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from g1_arena import Action, ArenaSimulation  # noqa: E402
+from run_demo import start_action
 from perception import (  # noqa: E402
     GroundTruthPerception,
     VisionPerception,
@@ -53,9 +55,8 @@ def evaluate_sequence(args: argparse.Namespace) -> dict:
             height=args.height,
         )
 
-        sim.execute(Action.WALK, target=[fan.hand[0], -2.45, 0.79], speed=1.0)
-        sim.step(600)
-        sim.execute(Action.WAVE, duration=4.0)
+        start_action(sim, "interaction")
+        sim.step(math.floor(sim.controller.route.wave / sim.timestep))
 
         truth_events = []
         predicted_events = []

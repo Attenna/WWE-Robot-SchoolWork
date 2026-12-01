@@ -1,5 +1,9 @@
 # AGENTS.md
 
+G1 入场参数集中在 `g1_arena/config.py`。机器人从 (-24.15, 0, 0.87) 沿通道走到 (-4.15, 0, 0.87)，默认速度 0.5 m/s、步态频率 0.85 Hz，20 米用时 40 秒。独立 entrance 图形演示到达后挥手、庆祝。无界面验证完整行走使用 `python run_demo.py --action entrance --headless --seconds 40`。
+
+默认演示 `full` 从舞台沿中心线前进，在路程三分之一处与正 y 侧观众击掌。收手后沿弧线撤步，边走边转向主通道；到擂台前用 4 秒平滑减速，停稳后展臂庆祝并收势。全程约 81.48 秒。默认采用 Ground Truth；可用 `python run_demo.py --headless --perception color` 验证视觉事件。独立 `interaction` 使用同一条局部引导路线，在挥手结束后停止。
+
 本文件面向在本仓库中工作的编码智能体，也适用于人类协作者。开始修改前先读本文件与 `README.md`。
 
 ## 项目定位
@@ -46,8 +50,8 @@ pip install -r requirements.txt -r requirements-dev.txt
 
 python run_demo.py                 # 图形界面
 python run_demo.py --action entrance --headless --seconds 5 --screenshot output/entrance.png
-python run_demo.py --action interaction --perception ground_truth --headless --seconds 8
-python run_demo.py --action interaction --perception color --headless --seconds 8
+python run_demo.py --action interaction --perception ground_truth --headless
+python run_demo.py --action interaction --perception color --headless
 python scripts/render_cv_dataset.py --frames 20 --width 960 --height 540
 pip install -r requirements-cv.txt             # 可选：传统基线
 python scripts/eval_baseline.py --dataset output/cv_dataset
@@ -64,7 +68,7 @@ python scripts/generate_scene.py   # 重新生成 arena.xml 与 scene_manifest.j
 
 ## 接口契约（改动需同步文档与测试）
 
-- 坐标：x 沿入场通道指向擂台，y 指向侧方观众席（`±y` 各一侧，当前互动前排位于 `-y` 侧），z 向上；单位米、秒、弧度；四元数顺序 `w, x, y, z`。
+- 坐标：x 沿入场通道指向擂台，y 指向侧方观众席（`±y` 各一侧，当前互动前排位于 `+y` 侧），z 向上；单位米、秒、弧度；四元数顺序 `w, x, y, z`。
 - 动作：`idle`、`walk`、`wave`、`celebrate`、`bow`、`stop`；`walk` 接受 `[x, y]` 或 `[x, y, z]`。
 - 事件：`crowd_cheering`、`audience_wave`、`obstacle_detected`、`emergency_stop`；`confidence >= 0.5` 才生效。
 - CV 可提交 `high_five`（一次击掌，`metadata` 含 `fan_id`、`hand`、`robot_hand`、`distance_m`）；当前只进入 `last_event`，动作映射由决策/控制层添加。

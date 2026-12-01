@@ -55,7 +55,7 @@ class ArenaSimulation:
         *,
         target: Iterable[float] | None = None,
         duration: float | None = None,
-        speed: float = 0.55,
+        speed: float | None = None,
     ) -> None:
         requested = Action(action)
         if self.safety_latched and requested != Action.STOP:
@@ -65,6 +65,8 @@ class ArenaSimulation:
     def submit_event(self, event: SimulationEvent | dict[str, Any]) -> SimulationEvent:
         """示例事件适配器；正式项目中可由独立决策模块替代本映射。"""
         parsed = event if isinstance(event, SimulationEvent) else SimulationEvent.from_dict(event)
+        if self.safety_latched:
+            return parsed
         self.last_event = parsed
         if parsed.event in {"emergency_stop", "obstacle_detected"} and parsed.confidence >= 0.5:
             self.safety_latched = True

@@ -1,5 +1,9 @@
 # 宇树 G1｜WWE 风格入场互动仿真底座
 
+G1 入场参数集中在 `g1_arena/config.py`。机器人从 (-24.15, 0, 0.87) 沿通道走到 (-4.15, 0, 0.87)，默认速度 0.5 m/s、步态频率 0.85 Hz，20 米用时 40 秒。独立 entrance 图形演示到达后挥手、庆祝。无界面验证完整行走使用 `python run_demo.py --action entrance --headless --seconds 40`。
+
+默认演示 `full` 从舞台沿中心线前进，在路程三分之一处与正 y 侧观众击掌。收手后沿弧线撤步，边走边转向主通道；到擂台前用 4 秒平滑减速，停稳后展臂庆祝并收势。全程约 81.48 秒。绿色引导带的作用半径为 0.75 米。默认采用 Ground Truth；可用 `python run_demo.py --headless --perception color` 验证视觉事件。独立 `interaction` 使用同一条局部引导路线，在挥手结束后停止。
+
 基于 **MuJoCo 4.0.1 + Python** 的可运行源码，对应《智能交互机器人项目介绍》中的“模块 01：仿真环境与机器人本体”，并提供事件、状态和动作接口供其他模块集成。
 
 ## 已实现
@@ -84,7 +88,7 @@ WWE-Robot-SchoolWork/
 .\.venv\Scripts\python.exe run_demo.py
 ```
 
-默认流程：机器人从入口出发，沿通道行走，到达擂台外侧后挥手，再庆祝。
+默认流程在观众区完成一次互动，回到中心线后继续走到擂台外侧庆祝。
 
 重新创建依赖环境：
 
@@ -123,8 +127,8 @@ python -m venv .venv
 # 图形界面：走到互动带、挥手、打印 high_five 事件
 .\.venv\Scripts\python.exe run_demo.py --action interaction --perception ground_truth
 
-# 无界面：8 秒跑完整个击掌流程并截图
-.\.venv\Scripts\python.exe run_demo.py --action interaction --perception ground_truth --headless --seconds 8 --camera interaction_neg --screenshot output\high_five.png
+# 无界面：自动按路程运行完整击掌流程并截图
+.\.venv\Scripts\python.exe run_demo.py --action interaction --perception ground_truth --headless --camera interaction_neg --screenshot output\high_five.png
 ```
 
 感知层的公开入口：
@@ -249,7 +253,7 @@ from perception import HandDetection, VisionPerception
 
 class MyDetector:
     def detect(self, frame, timestamp):
-        return [HandDetection(fan_id="fan_int_neg_3", world=(-6.68, -3.02, 1.3), confidence=0.9)]
+        return [HandDetection(fan_id="fan_int_neg_3", world=(-17.113, 3.02, 1.3), confidence=0.9)]
 
 perception = VisionPerception(MyDetector(), camera="interaction_neg")
 for event in perception.poll(sim):
@@ -265,7 +269,7 @@ from g1_arena import ArenaSimulation
 
 with ArenaSimulation() as sim:
     # 导航模块：给定目标点，单位为米。
-    sim.execute("walk", target=[-4.15, 0.0, 0.87], speed=0.65)
+    sim.execute("walk")
 
     # 感知模块只提交结构化事件，不直接写关节。
     sim.submit_event({
@@ -291,7 +295,7 @@ with ArenaSimulation() as sim:
 
 ### 互动区（CV 约定）
 
-互动区不是看台座位，而是入场通道边缘到第一排护栏之间、机器人可以离开通道走进去的地带。当前场景先实现截图中的 `-y` 侧：6 名站立观众在护栏后，手和应援牌是独立几何体，机器人在绿色 LED 边界内与观众击掌。
+互动区不是看台座位，而是入场通道边缘到第一排护栏之间、机器人可以离开通道走进去的地带。当前场景在 `+y` 侧设置互动区：6 名站立观众在护栏后，手和应援牌是独立几何体，机器人在绿色 LED 边界内与观众击掌。
 
 互动带坐标、观众手/牌锚点和 `interaction_neg` 相机参数统一由 `assets/unitree_g1/scene_manifest.json` 给出；CV 和数据集不要硬编码。完整定义和 `high_five` 事件约定见 [docs/interaction-zone.md](docs/interaction-zone.md)。
 

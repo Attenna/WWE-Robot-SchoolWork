@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from g1_arena import Action, ArenaSimulation, SimulationEvent
+from run_demo import start_action
 from perception import (
     GroundTruthPerception,
     HandDetection,
@@ -19,9 +22,9 @@ def test_manifest_contract() -> None:
     manifest = load_manifest()
     assert manifest.schema_version == 1
     assert manifest.scene_hash
-    assert manifest.zone.contains([-6.68, -3.02, 1.3])
-    assert manifest.zone.contains([-9.20, -2.00, 1.00])
-    assert not manifest.zone.contains([-6.68, -3.20, 1.30])
+    assert manifest.zone.contains(manifest.fans[0].hand)
+    assert manifest.zone.contains(manifest.zone.dock)
+    assert not manifest.zone.contains([manifest.zone.x[0], manifest.zone.fan_y, 1.3])
 
     fan = manifest.fans[len(manifest.fans) // 2]
     assert fan.hand_side == "raised"
@@ -95,13 +98,8 @@ def test_ground_truth_perception_emits_one_high_five() -> None:
     with ArenaSimulation() as sim:
         perception = GroundTruthPerception()
         fan = perception.manifest.fans[len(perception.manifest.fans) // 2]
-        sim.execute(
-            Action.WALK,
-            target=[fan.hand[0], -2.45, 0.79],
-            speed=1.0,
-        )
-        sim.step(600)
-        sim.execute(Action.WAVE, duration=4.0)
+        start_action(sim, "interaction")
+        sim.step(math.floor(sim.controller.route.wave / sim.timestep))
 
         events = []
         for _ in range(80):
@@ -156,12 +154,11 @@ def test_vision_perception_with_fake_detector() -> None:
             width=320,
             height=240,
         )
-        sim.execute(Action.WALK, target=[fan.hand[0], -2.45, 0.79], speed=1.0)
-        sim.step(600)
-        sim.execute(Action.WAVE, duration=4.0)
+        start_action(sim, "interaction")
+        sim.step(math.floor(sim.controller.route.wave / sim.timestep))
 
         events = []
-        for _ in range(40):
+        for _ in range(math.ceil(0.8 / sim.timestep)):
             sim.step()
             events.extend(vision.poll(sim))
 

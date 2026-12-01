@@ -86,8 +86,8 @@ detections = detector.process(frame_rgb, timestamp)
   "id": "fan_int_neg_3",
   "hand_reaching": true,
   "sign_raised": true,
-  "hand": [-6.68, -3.02, 1.3],
-  "sign": [-6.68, -3.05, 1.85]
+  "hand": [-17.113, 3.02, 1.3],
+  "sign": [-17.113, 3.05, 1.85]
 }
 ```
 
@@ -111,7 +111,7 @@ detections = detector.process(frame_rgb, timestamp)
 
 .\.venv\Scripts\python.exe scripts\render_cv_dataset.py --frames 8 --width 640 --height 360 --seed 1
 .\.venv\Scripts\python.exe scripts\eval_baseline.py --dataset output\cv_dataset
-.\.venv\Scripts\python.exe run_demo.py --action interaction --perception color --headless --seconds 8
+.\.venv\Scripts\python.exe run_demo.py --action interaction --perception color --headless
 ```
 
 参考指标（8 帧 640×360 seed 1，原始检测含不伸手样本）：手 P≈0.75 / R≈0.94 / F1≈0.83；牌 P/R/F1≈0.81/0.71/0.76；事件 1 TP/0 FP/0 FN。

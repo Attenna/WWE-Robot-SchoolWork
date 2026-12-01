@@ -86,11 +86,10 @@ def place_robot(
         # 正样本只选伸手的观众；挥手时保证距离落进 high-five 候选区。
         candidates = [fan for fan in manifest.fans if fan.hand_reaching] if wave else manifest.fans
         anchor = candidates[int(rng.integers(len(candidates)))]
-        # wave 姿态下右掌相对基座约 +0.29 m（+x），把基座放在观众左侧对齐。
-        x = float(anchor.hand[0]) - 0.29 + rng.uniform(-0.03, 0.03)
-        y = zone.y[0] + rng.uniform(0.48, 0.60)
+        x = anchor.hand[0] - 0.13 + rng.uniform(-0.03, 0.03)
+        y = zone.barricade_y - rng.uniform(0.55, 0.65)
         z = 0.79
-        yaw = 0.0  # 面向 +x 沿通道走，右手向 -y 侧观众伸出
+        yaw = 3 * math.pi / 4
     else:
         x = rng.uniform(zone.x[0], zone.x[1])
         y = rng.uniform(-0.20, 0.20)

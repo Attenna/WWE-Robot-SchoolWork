@@ -47,10 +47,12 @@ class InteractionZone:
     z: tuple[float, float]
     barricade_y: float
     fan_y: float
+    dock: tuple[float, float, float] | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "InteractionZone":
         return cls(
+            dock=_vec3(data["dock"], "dock") if "dock" in data else None,
             side=str(data.get("side", "neg")),
             x=_vec2(data["x"], "interaction_zone.x"),
             y=_vec2(data["y"], "interaction_zone.y"),

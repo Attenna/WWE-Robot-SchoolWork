@@ -1,0 +1,108 @@
+{
+  "model_name": "PANNs CNN14 Dynamic Ensemble",
+  "model_version": "panns_dynamic_v3",
+  "exported_at": "2026-12-03T16:24:08.971194+00:00",
+  "python": "3.11.9",
+  "cuda": "12.6",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "dependencies": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "torch": "2.11.0+cu126",
+    "torchaudio": "2.11.0+cu126",
+    "librosa": "0.11.0",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "panns-inference": "0.1.1",
+    "soundfile": "0.14.0",
+    "soxr": "1.2.0",
+    "torchlibrosa": "0.1.0"
+  },
+  "features": {
+    "sample_rate": 32000,
+    "mono": true,
+    "prefix_start": 0,
+    "windows_seconds": [
+      2,
+      4,
+      8
+    ],
+    "pad_short_audio": false,
+    "waveform_dtype": "float32",
+    "embedding_dtype": "float64",
+    "dimension": 2048,
+    "normalization": "L2"
+  },
+  "svm": {
+    "C": 1.0,
+    "break_ties": false,
+    "cache_size": 200,
+    "class_weight": "balanced",
+    "coef0": 0.0,
+    "decision_function_shape": "ovr",
+    "degree": 3,
+    "gamma": "scale",
+    "kernel": "linear",
+    "max_iter": -1,
+    "probability": "deprecated",
+    "random_state": null,
+    "shrinking": true,
+    "tol": 0.001,
+    "verbose": false
+  },
+  "classes": {
+    "event": [
+      "positive",
+      "negative",
+      "neutral"
+    ],
+    "sound": [
+      "cheering",
+      "applause",
+      "booing",
+      "crowd"
+    ]
+  },
+  "sound_to_event": {
+    "cheering": "positive",
+    "applause": "positive",
+    "booing": "negative",
+    "crowd": "neutral"
+  },
+  "event_api": {
+    "positive": "crowd_positive",
+    "negative": "crowd_negative",
+    "neutral": "crowd_neutral",
+    "no_action": "no_action"
+  },
+  "classifiers": {
+    "2": {
+      "path": "classifiers/window_2s.joblib",
+      "sha256": "b82732a0b9244b873743859e6bca3ff88116b9918c06a20635e2d059f179554d",
+      "bytes": 693081
+    },
+    "4": {
+      "path": "classifiers/window_4s.joblib",
+      "sha256": "f124d8f1dc4226e70b528159c6776a33edd5fa966c474248178f8a2c075c5233",
+      "bytes": 660233
+    },
+    "8": {
+      "path": "classifiers/window_8s.joblib",
+      "sha256": "559bfbd9ca5fbff263354adb7d9a9e4d2efdfda6a8e8d3ffff9caa5fc8b143a0",
+      "bytes": 676665
+    }
+  },
+  "checkpoint": {
+    "path": "../../Cnn14_mAP=0.431.pth",
+    "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31"
+  },
+  "labels_csv": {
+    "path": "~/panns_data/class_labels_indices.csv",
+    "sha256": "cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429"
+  },
+  "decision_rule": {
+    "accept_when": "event_head == sound_to_event[sound_head]",
+    "on_agreement": "return event_api[event_head]",
+    "on_disagreement": "advance to next prefix; return no_action at last prefix"
+  }
+}

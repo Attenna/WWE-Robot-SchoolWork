@@ -1,0 +1,197 @@
+{
+  "audio_set_sha256": "caa41a27ff0b5f05397599833482e92f6b54d3ebda63ab90e4cbd1a337b4196f",
+  "path_base": "voiceThings",
+  "recordings": 21,
+  "source_groups": 20,
+  "files": [
+    {
+      "filename": "cheer1.mp3",
+      "path": "voices/cheer1.mp3",
+      "sound": "cheering",
+      "event": "positive",
+      "group": "cheer1",
+      "bytes": 215666,
+      "sha256": "5bd8ab57a382cd01442cb3aac561fb3031df7c7379128ff0d62b7b41f4c09e25"
+    },
+    {
+      "filename": "cheer2.mp3",
+      "path": "voices/cheer2.mp3",
+      "sound": "cheering",
+      "event": "positive",
+      "group": "cheer2",
+      "bytes": 452022,
+      "sha256": "b658f81f249a204d5105762cbd584ce02b2e2159d320ac47fb18cf0d22f5d61e"
+    },
+    {
+      "filename": "cheer3.wav",
+      "path": "voices/cheer3.wav",
+      "sound": "cheering",
+      "event": "positive",
+      "group": "cheer3",
+      "bytes": 4319094,
+      "sha256": "7531859b25db8fd4761335f4261d8a5b4af56891600df3fa6def3c2773dd619c"
+    },
+    {
+      "filename": "cheer4.mp3",
+      "path": "voices/cheer4.mp3",
+      "sound": "cheering",
+      "event": "positive",
+      "group": "cheer4",
+      "bytes": 126014,
+      "sha256": "8e2c6fbdabddce6e545b084d33207f46f12ff9e4150186292a6efb9d21b8b4a7"
+    },
+    {
+      "filename": "cheer5.mp3",
+      "path": "voices/cheer5.mp3",
+      "sound": "cheering",
+      "event": "positive",
+      "group": "cheer5",
+      "bytes": 388702,
+      "sha256": "89ba93bcb5e62f5cc76cc7c0a799509b9edeb3fa83175ec6d730642354203f72"
+    },
+    {
+      "filename": "cheer6.wav",
+      "path": "voices/cheer6.wav",
+      "sound": "cheering",
+      "event": "positive",
+      "group": "cheer6",
+      "bytes": 2219890,
+      "sha256": "c9a3aa6bf13e60b59956ea55c7a204404634e720b3b6bee19608b0d5ec395239"
+    },
+    {
+      "filename": "applause1.mp3",
+      "path": "voices/applause1.mp3",
+      "sound": "applause",
+      "event": "positive",
+      "group": "applause1",
+      "bytes": 257671,
+      "sha256": "ad0be9847b6d9b7a417fa140747040dc70289a0cb2915148b86424141b0f81a2"
+    },
+    {
+      "filename": "applause2.mp3",
+      "path": "voices/applause2.mp3",
+      "sound": "applause",
+      "event": "positive",
+      "group": "applause_original_2_5",
+      "bytes": 635285,
+      "sha256": "852c0dc9319798da81c8a2df3fab1156efd8a400004dbe66300e2709c1857fea"
+    },
+    {
+      "filename": "applause3.wav",
+      "path": "voices/applause3.wav",
+      "sound": "applause",
+      "event": "positive",
+      "group": "applause3",
+      "bytes": 6809376,
+      "sha256": "0c332c320dda3b3f8a239adbe05ffd226692ef5b10adb810913da7026b11ac60"
+    },
+    {
+      "filename": "applause4.wav",
+      "path": "voices/applause4.wav",
+      "sound": "applause",
+      "event": "positive",
+      "group": "applause4",
+      "bytes": 1259564,
+      "sha256": "57a2f50625c63e2c302878392576c5b366703d2e933769acb1a1beec037cd4ce"
+    },
+    {
+      "filename": "applause5.mp3",
+      "path": "voices/applause5.mp3",
+      "sound": "applause",
+      "event": "positive",
+      "group": "applause_original_2_5",
+      "bytes": 654825,
+      "sha256": "0dcd3a8826ed1ec03502e76358c1acc5ab3feb02d9434f5f9633944787ebf287"
+    },
+    {
+      "filename": "boo1.mp3",
+      "path": "voices/boo1.mp3",
+      "sound": "booing",
+      "event": "negative",
+      "group": "boo1",
+      "bytes": 230086,
+      "sha256": "6b65f462b51e169ad887b9870e9f0dde941c315e1ed0e80f75dd87f844cd7735"
+    },
+    {
+      "filename": "boo2.wav",
+      "path": "voices/boo2.wav",
+      "sound": "booing",
+      "event": "negative",
+      "group": "boo2",
+      "bytes": 554412,
+      "sha256": "ef40219d636063a008aba77719d73623f799830d76754a500209927014aa7623"
+    },
+    {
+      "filename": "boo3.mp3",
+      "path": "voices/boo3.mp3",
+      "sound": "booing",
+      "event": "negative",
+      "group": "boo3",
+      "bytes": 70844,
+      "sha256": "5722d1423ae3e1af84d61b74b33fe1651d621ede13b9b8ad56c95c9b81d128b4"
+    },
+    {
+      "filename": "boo4.mp3",
+      "path": "voices/boo4.mp3",
+      "sound": "booing",
+      "event": "negative",
+      "group": "boo4",
+      "bytes": 469577,
+      "sha256": "dc1eb94ebc78be805d714177d64c24a685f00ae799733d5dba9ab1a45a939cfb"
+    },
+    {
+      "filename": "boo5.wav",
+      "path": "voices/boo5.wav",
+      "sound": "booing",
+      "event": "negative",
+      "group": "boo5",
+      "bytes": 9458208,
+      "sha256": "db70abddafd2e4a7cbe3a23944c4e8bf9771e53c871074092824e8bdfd4a487a"
+    },
+    {
+      "filename": "crowdsimple1.mp3",
+      "path": "voices/crowdsimple1.mp3",
+      "sound": "crowd",
+      "event": "neutral",
+      "group": "crowdsimple1",
+      "bytes": 1259520,
+      "sha256": "29f0c0ff6f2d9d64986116d2c6d0da491b9a30ccd1d880034b4acda64aa76dbb"
+    },
+    {
+      "filename": "crowdsimple2.mp3",
+      "path": "voices/crowdsimple2.mp3",
+      "sound": "crowd",
+      "event": "neutral",
+      "group": "crowdsimple2",
+      "bytes": 500924,
+      "sha256": "144c9a5d5c7122b42e1b03ab3b96d213f4babdb8e4adad9bc5bb2f758188a195"
+    },
+    {
+      "filename": "crowdsimple3.mp3",
+      "path": "voices/crowdsimple3.mp3",
+      "sound": "crowd",
+      "event": "neutral",
+      "group": "crowdsimple3",
+      "bytes": 888372,
+      "sha256": "55ee113ab672769383f69b291dce19d4ed2d514757b34ed68751e8b5469165e5"
+    },
+    {
+      "filename": "crowdsimple4.mp3",
+      "path": "voices/crowdsimple4.mp3",
+      "sound": "crowd",
+      "event": "neutral",
+      "group": "crowdsimple4",
+      "bytes": 242176,
+      "sha256": "847f8ccbb7fd94dd9794216c4baa7c56241631cd4b878e821c730b7eeff4b96a"
+    },
+    {
+      "filename": "crowdsimple5.wav",
+      "path": "voices/crowdsimple5.wav",
+      "sound": "crowd",
+      "event": "neutral",
+      "group": "crowdsimple5",
+      "bytes": 26191622,
+      "sha256": "87f52d8f963029a5d39c6533106814360e14e2060e54adb1b3a800d9de449191"
+    }
+  ]
+}

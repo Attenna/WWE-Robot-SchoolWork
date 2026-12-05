@@ -1,0 +1,2106 @@
+{
+  "status": "passed",
+  "grouped_cv_baseline": {
+    "recordings": 21,
+    "groups": 20,
+    "correct": 17,
+    "wrong": 0,
+    "rejected": 4
+  },
+  "stage3_training_replay": {
+    "correct": 20,
+    "wrong": 0,
+    "rejected": 1
+  },
+  "current_training_replay": {
+    "correct": 20,
+    "wrong": 0,
+    "rejected": 1
+  },
+  "evaluation_scope": "Training replay checks export equivalence only.",
+  "loaded_heads": {
+    "2s_event": {
+      "loaded": true,
+      "classes": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "dimension": 2048,
+      "support_vectors": 21
+    },
+    "2s_sound": {
+      "loaded": true,
+      "classes": [
+        "applause",
+        "booing",
+        "cheering",
+        "crowd"
+      ],
+      "dimension": 2048,
+      "support_vectors": 21
+    },
+    "4s_event": {
+      "loaded": true,
+      "classes": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "dimension": 2048,
+      "support_vectors": 19
+    },
+    "4s_sound": {
+      "loaded": true,
+      "classes": [
+        "applause",
+        "booing",
+        "cheering",
+        "crowd"
+      ],
+      "dimension": 2048,
+      "support_vectors": 21
+    },
+    "8s_event": {
+      "loaded": true,
+      "classes": [
+        "negative",
+        "neutral",
+        "positive"
+      ],
+      "dimension": 2048,
+      "support_vectors": 20
+    },
+    "8s_sound": {
+      "loaded": true,
+      "classes": [
+        "applause",
+        "booing",
+        "cheering",
+        "crowd"
+      ],
+      "dimension": 2048,
+      "support_vectors": 21
+    }
+  },
+  "windows": [
+    {
+      "filename": "cheer1.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer1.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer1.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer2.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer2.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer2.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer3.wav",
+      "seconds": 2,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer3.wav",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer3.wav",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer4.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer4.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer4.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer5.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer5.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer5.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer6.wav",
+      "seconds": 2,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": false,
+        "event": "no_action"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer6.wav",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer6.wav",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "cheering",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause1.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause1.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause1.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause2.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause2.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause2.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause3.wav",
+      "seconds": 2,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause3.wav",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause3.wav",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause4.wav",
+      "seconds": 2,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause4.wav",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause4.wav",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause5.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause5.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "applause5.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "after": {
+        "event_head": "positive",
+        "sound_head": "applause",
+        "mapped_sound_event": "crowd_positive",
+        "accepted": true,
+        "event": "crowd_positive"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo1.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo1.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo1.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo2.wav",
+      "seconds": 2,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo2.wav",
+      "seconds": 4,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo2.wav",
+      "seconds": 8,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo3.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo3.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo3.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo4.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo4.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo4.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo5.wav",
+      "seconds": 2,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo5.wav",
+      "seconds": 4,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "boo5.wav",
+      "seconds": 8,
+      "before": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "after": {
+        "event_head": "negative",
+        "sound_head": "booing",
+        "mapped_sound_event": "crowd_negative",
+        "accepted": true,
+        "event": "crowd_negative"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple1.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple1.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple1.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple2.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple2.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple2.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple3.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple3.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple3.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple4.mp3",
+      "seconds": 2,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple4.mp3",
+      "seconds": 4,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple4.mp3",
+      "seconds": 8,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple5.wav",
+      "seconds": 2,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple5.wav",
+      "seconds": 4,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple5.wav",
+      "seconds": 8,
+      "before": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "after": {
+        "event_head": "neutral",
+        "sound_head": "crowd",
+        "mapped_sound_event": "crowd_neutral",
+        "accepted": true,
+        "event": "crowd_neutral"
+      },
+      "match": true
+    }
+  ],
+  "traces": [
+    {
+      "filename": "cheer1.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer2.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer3.wav",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer4.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          },
+          {
+            "seconds": 4,
+            "event_head": "positive",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 4
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          },
+          {
+            "seconds": 4,
+            "event_head": "positive",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 4
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer5.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          },
+          {
+            "seconds": 4,
+            "event_head": "negative",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          },
+          {
+            "seconds": 8,
+            "event_head": "negative",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          }
+        ],
+        "final_event": "no_action",
+        "exit_seconds": 8
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          },
+          {
+            "seconds": 4,
+            "event_head": "negative",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          },
+          {
+            "seconds": 8,
+            "event_head": "negative",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          }
+        ],
+        "final_event": "no_action",
+        "exit_seconds": 8
+      },
+      "match": true
+    },
+    {
+      "filename": "cheer6.wav",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          },
+          {
+            "seconds": 4,
+            "event_head": "positive",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 4
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": false,
+            "event": "no_action"
+          },
+          {
+            "seconds": 4,
+            "event_head": "positive",
+            "sound_head": "cheering",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 4
+      },
+      "match": true
+    },
+    {
+      "filename": "applause1.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "applause2.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "applause3.wav",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "applause4.wav",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "applause5.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "positive",
+            "sound_head": "applause",
+            "mapped_sound_event": "crowd_positive",
+            "accepted": true,
+            "event": "crowd_positive"
+          }
+        ],
+        "final_event": "crowd_positive",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "boo1.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "boo2.wav",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "boo3.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "boo4.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "boo5.wav",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "negative",
+            "sound_head": "booing",
+            "mapped_sound_event": "crowd_negative",
+            "accepted": true,
+            "event": "crowd_negative"
+          }
+        ],
+        "final_event": "crowd_negative",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple1.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple2.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple3.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple4.mp3",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "match": true
+    },
+    {
+      "filename": "crowdsimple5.wav",
+      "before": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "after": {
+        "visits": [
+          {
+            "seconds": 2,
+            "event_head": "neutral",
+            "sound_head": "crowd",
+            "mapped_sound_event": "crowd_neutral",
+            "accepted": true,
+            "event": "crowd_neutral"
+          }
+        ],
+        "final_event": "crowd_neutral",
+        "exit_seconds": 2
+      },
+      "match": true
+    }
+  ],
+  "window_mismatches": 0,
+  "trace_mismatches": 0,
+  "final_event_mismatches": 0,
+  "exit_window_mismatches": 0,
+  "resources": {
+    "classifiers": {
+      "2": {
+        "path": "classifiers/window_2s.joblib",
+        "sha256": "b82732a0b9244b873743859e6bca3ff88116b9918c06a20635e2d059f179554d",
+        "bytes": 693081
+      },
+      "4": {
+        "path": "classifiers/window_4s.joblib",
+        "sha256": "f124d8f1dc4226e70b528159c6776a33edd5fa966c474248178f8a2c075c5233",
+        "bytes": 660233
+      },
+      "8": {
+        "path": "classifiers/window_8s.joblib",
+        "sha256": "559bfbd9ca5fbff263354adb7d9a9e4d2efdfda6a8e8d3ffff9caa5fc8b143a0",
+        "bytes": 676665
+      }
+    },
+    "checkpoint": {
+      "path": "../../Cnn14_mAP=0.431.pth",
+      "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31"
+    },
+    "labels_csv": {
+      "path": "~/panns_data/class_labels_indices.csv",
+      "sha256": "cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429"
+    },
+    "audio_sha256": {
+      "voices/cheer1.mp3": "5bd8ab57a382cd01442cb3aac561fb3031df7c7379128ff0d62b7b41f4c09e25",
+      "voices/cheer2.mp3": "b658f81f249a204d5105762cbd584ce02b2e2159d320ac47fb18cf0d22f5d61e",
+      "voices/cheer3.wav": "7531859b25db8fd4761335f4261d8a5b4af56891600df3fa6def3c2773dd619c",
+      "voices/cheer4.mp3": "8e2c6fbdabddce6e545b084d33207f46f12ff9e4150186292a6efb9d21b8b4a7",
+      "voices/cheer5.mp3": "89ba93bcb5e62f5cc76cc7c0a799509b9edeb3fa83175ec6d730642354203f72",
+      "voices/cheer6.wav": "c9a3aa6bf13e60b59956ea55c7a204404634e720b3b6bee19608b0d5ec395239",
+      "voices/applause1.mp3": "ad0be9847b6d9b7a417fa140747040dc70289a0cb2915148b86424141b0f81a2",
+      "voices/applause2.mp3": "852c0dc9319798da81c8a2df3fab1156efd8a400004dbe66300e2709c1857fea",
+      "voices/applause3.wav": "0c332c320dda3b3f8a239adbe05ffd226692ef5b10adb810913da7026b11ac60",
+      "voices/applause4.wav": "57a2f50625c63e2c302878392576c5b366703d2e933769acb1a1beec037cd4ce",
+      "voices/applause5.mp3": "0dcd3a8826ed1ec03502e76358c1acc5ab3feb02d9434f5f9633944787ebf287",
+      "voices/boo1.mp3": "6b65f462b51e169ad887b9870e9f0dde941c315e1ed0e80f75dd87f844cd7735",
+      "voices/boo2.wav": "ef40219d636063a008aba77719d73623f799830d76754a500209927014aa7623",
+      "voices/boo3.mp3": "5722d1423ae3e1af84d61b74b33fe1651d621ede13b9b8ad56c95c9b81d128b4",
+      "voices/boo4.mp3": "dc1eb94ebc78be805d714177d64c24a685f00ae799733d5dba9ab1a45a939cfb",
+      "voices/boo5.wav": "db70abddafd2e4a7cbe3a23944c4e8bf9771e53c871074092824e8bdfd4a487a",
+      "voices/crowdsimple1.mp3": "29f0c0ff6f2d9d64986116d2c6d0da491b9a30ccd1d880034b4acda64aa76dbb",
+      "voices/crowdsimple2.mp3": "144c9a5d5c7122b42e1b03ab3b96d213f4babdb8e4adad9bc5bb2f758188a195",
+      "voices/crowdsimple3.mp3": "55ee113ab672769383f69b291dce19d4ed2d514757b34ed68751e8b5469165e5",
+      "voices/crowdsimple4.mp3": "847f8ccbb7fd94dd9794216c4baa7c56241631cd4b878e821c730b7eeff4b96a",
+      "voices/crowdsimple5.wav": "87f52d8f963029a5d39c6533106814360e14e2060e54adb1b3a800d9de449191"
+    }
+  },
+  "environment": {
+    "python": "3.11.9",
+    "cuda": "12.6",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "dependencies": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "torch": "2.11.0+cu126",
+      "torchaudio": "2.11.0+cu126",
+      "librosa": "0.11.0",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0",
+      "panns-inference": "0.1.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.2.0",
+      "torchlibrosa": "0.1.0"
+    }
+  },
+  "timings": {
+    "training_s": 3.652969900000244,
+    "before_replay_s": 1.062096699999529,
+    "reload_s": 1.2509945000001608,
+    "after_replay_s": 1.1629019000010885,
+    "through_validation_s": 9.372840100000758
+  },
+  "gpu_memory": {
+    "allocated_peak_mib": 635.51171875,
+    "reserved_peak_mib": 788.0
+  }
+}

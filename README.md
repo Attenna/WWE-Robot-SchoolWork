@@ -1,5 +1,30 @@
 # 宇树 G1｜WWE 风格入场互动仿真底座
 
+## 声音互动演示（Windows）
+
+声音部署使用 Python 3.11 和 CUDA，依赖版本见 `voiceThings/deployment/panns_dynamic_v3/model.json` 的 `dependencies`。可用 `--audio-python` 指定声音环境解释器。首次运行前，在仓库根目录执行以下命令，拉取两份权重并将随库标签安装到 PANNs 的本地读取位置。
+
+```powershell
+git lfs pull
+$labelsDir = Join-Path $env:USERPROFILE 'panns_data'
+New-Item -ItemType Directory -Force -Path $labelsDir | Out-Null
+Copy-Item -LiteralPath 'voiceThings/deployment/panns_dynamic_v3/class_labels_indices.csv' -Destination $labelsDir
+```
+
+```powershell
+.\.venv\Scripts\python.exe -B run_demo.py --role face --audio-at 15:cheer1.mp3 --audio-at 45:boo2.wav
+.\.venv\Scripts\python.exe -B run_demo.py --role heel --audio-at 15:cheer1.mp3 --audio-at 45:boo2.wav
+```
+
+每条计划使用一个内置文件名和 0～120 秒的仿真时刻。最多两条，按时间递增且至少间隔 10 秒。
+到时自动通过 Windows 默认设备播放（最多 8 秒）并识别；前一条仍在处理时，第二条顺延。
+HUD 显示时间表、识别结果及动作队列。R 和 Enter 清理旧会话动作，保留已用次数和累计仿真时间。
+有计划时，headless 会运行至路线、计划、播放、识别和动作全部结束；`--seconds` 是最短运行时间。
+正面、负面、中性结果在 FACE 下依次对应 HEARTFELT SALUTE、
+RESPECT、WELCOME，在 HEEL 下依次对应 DISMISSIVE、CUP EAR、ARROGANCE。
+完整入场会为 HIGH FIVE 预留上肢，收手后按提交顺序在撤步或返程中执行声音动作。终场庆祝优先；被抢占的动作回到队首，恢复时从中断进度平滑接回。空格停止并取消待执行动作。
+声音日志保存在 `output/audio_logs/`。
+
 G1 入场参数集中在 `g1_arena/config.py`。机器人从 (-24.15, 0, 0.87) 沿通道走到 (-4.15, 0, 0.87)，默认速度 0.5 m/s、步态频率 0.85 Hz，20 米用时 40 秒。独立 entrance 图形演示到达后挥手、庆祝。无界面验证完整行走使用 `python run_demo.py --action entrance --headless --seconds 40`。
 
 默认演示 `full` 从舞台沿中心线前进，在路程三分之一处与正 y 侧观众击掌。收手后沿弧线撤步，边走边转向主通道；到擂台前用 4 秒平滑减速，停稳后展臂庆祝并收势。全程约 81.48 秒。绿色引导带的作用半径为 0.75 米。默认采用 Ground Truth；可用 `python run_demo.py --headless --perception color` 验证视觉事件。独立 `interaction` 使用同一条局部引导路线，在挥手结束后停止。

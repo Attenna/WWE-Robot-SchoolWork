@@ -26,6 +26,45 @@ class Action(str, Enum):
     STOP = "stop"
 
 
+    HEARTFELT_SALUTE = "heartfelt_salute"
+    RESPECT = "respect"
+    WELCOME = "welcome"
+    DISMISSIVE = "dismissive"
+    CUP_EAR = "cup_ear"
+    ARROGANCE = "arrogance"
+
+
+# 每段用时一秒。缺省关节回到站姿，相邻相同姿态表示停留。
+CHEST = dict(right_shoulder_pitch=-0.30, right_shoulder_roll=-0.35, right_shoulder_yaw=0.80, right_elbow=-0.63)
+OPEN = dict(left_shoulder_roll=0.96, right_shoulder_roll=-0.96,
+            left_elbow=0.60, right_elbow=0.60)
+EAR = dict(right_shoulder_pitch=0.97, right_shoulder_roll=-1.816,
+           right_shoulder_yaw=-2.112, right_elbow=-1.044, waist_pitch=0.13)
+HIPS = dict(left_shoulder_roll=0.24, right_shoulder_roll=-0.24,
+            left_shoulder_pitch=0.66, right_shoulder_pitch=0.66,
+            left_shoulder_yaw=-0.26, right_shoulder_yaw=0.26,
+            left_elbow=-0.16, right_elbow=-0.16, waist_pitch=-0.12)
+SWEEP = dict(right_shoulder_roll=-1.05, right_shoulder_pitch=-0.46,
+             right_elbow=0.55, right_wrist_yaw=-0.48, waist_yaw=0.18)
+PRESETS = {
+    Action.HEARTFELT_SALUTE: ({}, dict(CHEST, waist_pitch=0.12), OPEN, OPEN, {}),
+    Action.RESPECT: ({}, CHEST, dict(CHEST, waist_pitch=0.26), dict(CHEST, waist_pitch=0.26), CHEST, {}),
+    Action.WELCOME: ({}, OPEN, dict(OPEN, left_elbow=1.28, waist_yaw=0.22),
+                     dict(OPEN, right_elbow=1.28, waist_yaw=-0.22), OPEN, OPEN, {}),
+    Action.DISMISSIVE: ({}, dict(right_shoulder_pitch=-0.72, right_elbow=1.45),
+                        SWEEP, SWEEP, {}),
+    Action.CUP_EAR: ({}, dict(EAR, waist_pitch=0), EAR, EAR, {}),
+    Action.ARROGANCE: ({}, dict(HIPS, waist_pitch=0), HIPS, HIPS, {}),
+}
+
+
+UPPER_JOINTS = {"waist_pitch", "waist_yaw"} | {
+    f"{side}_{joint}" for side in ("left", "right")
+    for joint in ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wrist_yaw")
+}
+HANDOVER = 0.35
+
+
 class G1MotionController:
     """管理 G1 的 29 个关节和浮动基座，输出一帧目标 qpos。"""
 
@@ -41,6 +80,7 @@ class G1MotionController:
             for joint_id in range(model.njnt)
             if model.jnt_type[joint_id] != mujoco.mjtJoint.mjJNT_FREE
         }
+        self.clear_upper()
         self.route = None
         self.action = Action.IDLE
         self.action_time = 0.0
@@ -54,6 +94,7 @@ class G1MotionController:
         self.linear_velocity = np.zeros(3)
 
     def reset(self) -> None:
+        self.clear_upper()
         self.route = None
         self.action = Action.IDLE
         self.action_time = 0.0
@@ -72,8 +113,14 @@ class G1MotionController:
         duration: float | None = None,
         speed: float | None = None,
     ) -> None:
+        requested = Action(action)
+        if requested in PRESETS:
+            self.start_audio_action(requested)
+            return
+        if requested == Action.STOP:
+            self.clear_upper()
         self.route = None
-        self.action = Action(action)
+        self.action = requested
         self.action_time = 0.0
         self.speed = max(0.05, WALK_SPEED if speed is None else float(speed))
         self.action_duration = math.inf
@@ -138,6 +185,63 @@ class G1MotionController:
     def _apply_bow(self) -> None:
         progress = min(1.0, self.action_time / 0.6, max(0.0, (self.action_duration - self.action_time) / 0.6))
         self.qpos[self._joint("waist_pitch_joint")] = 0.42 * progress
+
+    def clear_upper(self):
+        self.upper_action = None
+        self.upper_time = self.acquire_time = self.release_left = 0.0
+        self.interrupted_at = None
+        self.upper_delta = {}
+
+    @property
+    def route_phase(self):
+        r = self.route
+        if not r:
+            return "无活动路线"
+        t = self.route_time
+        for end, name in ((r.entry, "入场"), (r.stop, "靠近观众"), (r.wave, "停靠"),
+                          (r.depart, "HIGH FIVE"), (r.turn_end, "撤步"),
+                          (r.rejoin, "返回通道"), (r.arrival, "返程"), (r.end, "终场致意")):
+            if t < end:
+                return name
+        return "收势完成"
+
+    @property
+    def upper_blocker(self):
+        if self.route:
+            if self.route_time < self.route.depart:
+                return "等待 HIGH FIVE 交还关节"
+            if self.route_time >= self.route.arrival - HANDOVER:
+                return "终场庆祝占用上肢"
+        elif self.action not in (Action.IDLE, Action.WALK):
+            return "基础动作占用上肢"
+        return ""
+
+    def start_audio_action(self, action, elapsed=0.0):
+        if action not in PRESETS or self.upper_action or self.upper_blocker or self.release_left:
+            return False
+        self.upper_action = action
+        self.upper_time = elapsed
+        self.acquire_time = 0.0
+        self.interrupted_at = None
+        return True
+
+    def _audio_pose(self, action, elapsed, blend=1.0):
+        poses = PRESETS[action]
+        t = min(elapsed, len(poses) - 1)
+        i = min(int(t), len(poses) - 2)
+        weight = smooth(t - i)
+        a, b = poses[i:i + 2]
+        for name in a.keys() | b.keys():
+            if name not in UPPER_JOINTS:
+                raise ValueError(f"声音动作包含非上层关节：{name}")
+            joint = self.model.joint(name + "_joint")
+            idx = int(joint.qposadr[0])
+            base = self.qpos[idx]
+            start = a.get(name, base)
+            end = b.get(name, base)
+            target = np.clip(start + weight * (end - start), *joint.range)
+            self.qpos[idx] = base + blend * (target - base)
+            self.upper_delta[idx] = self.qpos[idx] - base
 
     def start_route(self, route):
         self.execute(Action.WALK)
@@ -226,6 +330,35 @@ class G1MotionController:
         return self.qpos.copy()
 
     def update(self, dt: float) -> np.ndarray:
+        base = self._base_update(dt)
+        reason = self.upper_blocker
+        if self.upper_action and reason:
+            self.interrupted_at = self.upper_time
+            self.upper_action = None
+            self.release_left = HANDOVER
+        if self.release_left > 0:
+            self.release_left = max(0.0, self.release_left - dt)
+            if self.route and (self.route.stop <= self.route_time < self.route.depart
+                               or self.route_time >= self.route.arrival):
+                self.release_left = 0.0
+            gain = smooth(self.release_left / HANDOVER)
+            for idx, delta in self.upper_delta.items():
+                self.qpos[idx] += gain * delta
+            if not self.release_left:
+                self.upper_delta.clear()
+            return self.qpos.copy()
+        if self.upper_action is None:
+            return base
+        self.upper_time += dt
+        self.acquire_time += dt
+        if self.upper_time + 1e-9 >= len(PRESETS[self.upper_action]) - 1:
+            self.clear_upper()
+            return base
+        self.upper_delta.clear()
+        self._audio_pose(self.upper_action, self.upper_time, smooth(min(1, self.acquire_time / HANDOVER)))
+        return self.qpos.copy()
+
+    def _base_update(self, dt: float) -> np.ndarray:
         if self.route is not None:
             return self._update_route(dt)
         self.previous_position = self.base_position.copy()
@@ -246,6 +379,7 @@ class G1MotionController:
             self._apply_celebrate()
         elif self.action == Action.BOW:
             self._apply_bow()
+
 
         # 消除长时间累加浮点误差，保证第 40 秒整进入 idle，而非多走一帧。
         if self.action_time + 1e-9 >= self.action_duration:

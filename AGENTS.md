@@ -70,6 +70,7 @@ python scripts/generate_scene.py   # 重新生成 arena.xml 与 scene_manifest.j
 
 - 坐标：x 沿入场通道指向擂台，y 指向侧方观众席（`±y` 各一侧，当前互动前排位于 `+y` 侧），z 向上；单位米、秒、弧度；四元数顺序 `w, x, y, z`。
 - 动作：`idle`、`walk`、`wave`、`celebrate`、`bow`、`stop`；`walk` 接受 `[x, y]` 或 `[x, y, z]`。
+- 声音表演：主线程按 FACE / HEEL 映射调度六种独立关节轨迹，使用 `start_audio_action` 操作独立上层时钟，击掌前预留关节，收手后可与撤步、返程并行，终场庆祝前交还关节。声音结果保持独立于视觉事件，复位保留出场额度。
 - 事件：`crowd_cheering`、`audience_wave`、`obstacle_detected`、`emergency_stop`；`confidence >= 0.5` 才生效。
 - CV 可提交 `high_five`（一次击掌，`metadata` 含 `fan_id`、`hand`、`robot_hand`、`distance_m`）；当前只进入 `last_event`，动作映射由决策/控制层添加。
 - 感知公开接口：`PerceptionSource.poll(sim) -> list[SimulationEvent]` / `reset()`；检测器实现 `HandDetector.detect(frame, timestamp) -> list[HandDetection]`；`create_perception("none"|"ground_truth"|"color")`。对接细节见 `docs/perception-integration.md`。

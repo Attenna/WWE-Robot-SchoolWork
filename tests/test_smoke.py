@@ -391,8 +391,8 @@ def test_headless_late_plan_and_route_end(monkeypatch):
     with ArenaSimulation() as sim:
         run_demo.run_headless(sim, args, show)
         assert np.allclose(ticks, [0, 120])
-        assert abs(finished[0] - 81.48333) < 0.00001
-        assert sim.last_event.event == "high_five" and abs(sim.last_event.timestamp - 33.10) < 1e-6
+        assert abs(finished[0] - 50.40) < 0.00001
+        assert sim.last_event.event == "high_five" and abs(sim.last_event.timestamp - 16.16666667) < 1e-6
         assert sim.data.time >= 125 and sim.action == Action.IDLE
         assert [p.response for p in show.plans] == ["HEARTFELT SALUTE · 已完成", "RESPECT · 已完成"]
 
@@ -628,9 +628,9 @@ def test_upper_fifo_matches_silent_route():
                     changed.add(upper)
             assert starts == [mapping["crowd_positive"], mapping["crowd_negative"]]
             assert changed == set(starts) and not show.queue and not show.running
-            assert sim.last_event.event == "high_five" and abs(sim.last_event.timestamp - 33.10) < 1e-6
+            assert sim.last_event.event == "high_five" and abs(sim.last_event.timestamp - 16.16666667) < 1e-6
             assert sim.controller.route is silent.controller.route is None
-            assert abs(sim.data.time - 81.48333) < 1e-5
+            assert abs(sim.data.time - 50.40) < 1e-5
             np.testing.assert_array_equal(sim.data.qpos, silent.data.qpos)
 
 
@@ -812,3 +812,44 @@ def test_deployed_audio_individual_requests():
         assert bridge.dropped == 0 and bridge.poll_latest() is None
     finally:
         bridge.close()
+
+
+def test_high_five_dock_handover():
+    """停靠期间仅抢占一次，起步第一帧按中断时钟恢复。"""
+    import run_demo
+    from perception.audio_bridge import AudioBridge
+    from perception.ground_truth import GroundTruthPerception
+
+    bridge = AudioBridge()
+    bridge.online = True
+    show = run_demo.DemoAudio(bridge)
+    with ArenaSimulation() as sim:
+        run_demo.start_action(sim, "full")
+        ctrl = sim.controller
+        route = ctrl.route
+        sim.step(math.floor((route.stop - 1.5) / sim.timestep))
+        show.queue.append(dict(action=Action.BOO_TAUNT))
+        show.schedule(sim)
+        source = GroundTruthPerception()
+        transitions = []
+        events = []
+        paused = None
+        while ctrl.route_time < route.depart + 0.5:
+            previous = ctrl.upper_action
+            sim.step()
+            for event in source.poll(sim):
+                events.append(event)
+                sim.submit_event(event)
+            show.schedule(sim)
+            if previous != ctrl.upper_action:
+                transitions.append(ctrl.upper_action)
+                if ctrl.upper_action is None:
+                    paused = show.queue[0]["resume_at"]
+                else:
+                    assert ctrl.upper_time == paused
+            if route.stop <= ctrl.route_time < route.depart:
+                assert not ctrl.upper_action and len(show.queue) == 1
+        assert transitions == [None, Action.BOO_TAUNT]
+        assert len(events) == 1 and 0 <= events[0].metadata["surface_gap_m"] < 1e-5
+        assert ctrl.route is route and ctrl.route_time > route.depart
+        assert not show.queue and ctrl.upper_time > paused

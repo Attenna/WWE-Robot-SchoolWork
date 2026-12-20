@@ -32,6 +32,8 @@ class Action(str, Enum):
     DISMISSIVE = "dismissive"
     CUP_EAR = "cup_ear"
     ARROGANCE = "arrogance"
+    DISAPPOINTED = "disappointed"
+    BOO_TAUNT = "boo_taunt"
 
 
 # 每段用时一秒。缺省关节回到站姿，相邻相同姿态表示停留。
@@ -46,6 +48,16 @@ HIPS = dict(left_shoulder_roll=0.24, right_shoulder_roll=-0.24,
             left_elbow=-0.16, right_elbow=-0.16, waist_pitch=-0.12)
 SWEEP = dict(right_shoulder_roll=-1.05, right_shoulder_pitch=-0.46,
              right_elbow=0.55, right_wrist_yaw=-0.48, waist_yaw=0.18)
+LOW = dict(
+    left_shoulder_pitch=0.18,
+    right_shoulder_pitch=0.18,
+    left_shoulder_roll=0.10,
+    right_shoulder_roll=-0.10,
+    left_elbow=0.06,
+    right_elbow=0.06,
+    waist_pitch=0.22,
+)
+BOO_LEAN = dict(EAR, waist_pitch=0.22)
 PRESETS = {
     Action.HEARTFELT_SALUTE: ({}, dict(CHEST, waist_pitch=0.12), OPEN, OPEN, {}),
     Action.RESPECT: ({}, CHEST, dict(CHEST, waist_pitch=0.26), dict(CHEST, waist_pitch=0.26), CHEST, {}),
@@ -55,6 +67,8 @@ PRESETS = {
                         SWEEP, SWEEP, {}),
     Action.CUP_EAR: ({}, dict(EAR, waist_pitch=0), EAR, EAR, {}),
     Action.ARROGANCE: ({}, dict(HIPS, waist_pitch=0), HIPS, HIPS, {}),
+    Action.DISAPPOINTED: ({}, LOW, LOW, {}),
+    Action.BOO_TAUNT: ({}, BOO_LEAN, EAR, OPEN, OPEN, {}),
 }
 
 
@@ -63,6 +77,8 @@ UPPER_JOINTS = {"waist_pitch", "waist_yaw"} | {
     for joint in ("shoulder_pitch", "shoulder_roll", "shoulder_yaw", "elbow", "wrist_yaw")
 }
 HANDOVER = 0.35
+HIGH_FIVE_TARGET = np.array([0.273370500, 0.962279766, 1.379547108, 0.153872832,
+                               1.292797824, 0.319666707, 0.828027492])
 
 
 class G1MotionController:
@@ -70,6 +86,8 @@ class G1MotionController:
 
     def __init__(self, model: mujoco.MjModel) -> None:
         self.model = model
+        self._probe = None
+        self._guard_gain = 1.0
         key_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_KEY, "stand")
         if key_id < 0:
             raise ValueError("G1 模型缺少 stand keyframe")
@@ -198,17 +216,22 @@ class G1MotionController:
         if not r:
             return "无活动路线"
         t = self.route_time
-        for end, name in ((r.entry, "入场"), (r.stop, "靠近观众"), (r.wave, "停靠"),
-                          (r.depart, "HIGH FIVE"), (r.turn_end, "撤步"),
-                          (r.rejoin, "返回通道"), (r.arrival, "返程"), (r.end, "终场致意")):
+        for end, name in ((r.entry, "入场"), (r.stop, "直线减速"), (r.wave, "停靠"),
+                          (r.depart, "HIGH FIVE"),
+                          (r.rejoin, "直线起步"), (r.arrival, "继续入场"), (r.end, "终场致意")):
             if t < end:
                 return name
         return "收势完成"
 
     @property
+    def high_five_reserved(self):
+        r = self.route
+        return bool(r and r.gate and r.gate.committed and r.stop <= self.route_time < r.depart)
+
+    @property
     def upper_blocker(self):
         if self.route:
-            if self.route_time < self.route.depart:
+            if self.high_five_reserved:
                 return "等待 HIGH FIVE 交还关节"
             if self.route_time >= self.route.arrival - HANDOVER:
                 return "终场庆祝占用上肢"
@@ -246,35 +269,10 @@ class G1MotionController:
     def start_route(self, route):
         self.execute(Action.WALK)
         self.route = route
+        self._guard_gain = 1.0
         self.route_time = 0.0
         self.gait_time = 0.0
         self.route_yaw = 0.0
-
-    def _step_over_edge(self, direction):
-        edge = self.model.geom("aisle_edge_left")
-        progress = direction * (self.base_position[1] - edge.pos[1])
-        if abs(progress) >= 0.70:
-            return
-        # 左右脚依次越过灯带，另一只脚留在边缘外支撑。
-        blend = smooth(min(1, (0.70 - abs(progress)) / 0.32))
-        self.qpos[2] -= 0.08 * blend
-        yaw = self.route_yaw
-        for side, start, hip_y in (("left", -0.36, 0.118), ("right", 0.0, -0.118)):
-            u = min(1, max(0, (progress - start) / 0.36))
-            foot_offset = direction * 0.29 * (2 * smooth(u) - 1)
-            hip_offset = self.base_position[1] + hip_y * math.cos(yaw) - edge.pos[1]
-            reach = (foot_offset - hip_offset) / math.sin(yaw)
-            lift = smooth(min(1, u / 0.38, (1-u) / 0.38))
-            drop = 0.545 - 0.235 * lift
-            # 在髋部矢状面内求两连杆逆解，踝部补偿脚掌俯仰。
-            thigh, shin = 0.34, 0.30
-            cosine = (reach**2 + drop**2 - thigh**2 - shin**2) / (2 * thigh * shin)
-            knee = math.acos(min(1, max(-1, cosine)))
-            hip = -math.atan2(reach, drop) - math.atan2(shin*math.sin(knee), thigh+shin*math.cos(knee))
-            for joint, angle in (("hip_pitch", hip), ("knee", knee), ("ankle_pitch", -hip-knee)):
-                j = self.model.joint(f"{side}_{joint}_joint")
-                idx = int(j.qposadr[0])
-                self.qpos[idx] += blend * (np.clip(angle, *j.range) - self.qpos[idx])
 
     def _update_route(self, dt):
         self.route_time += dt
@@ -282,6 +280,8 @@ class G1MotionController:
         if self.route_time + 1e-9 >= self.route.end:
             action = "idle"
             self.route = None
+        if action == "wave" and not self.high_five_reserved:
+            action = "idle"
         if Action(action) != self.action:
             self.action_time = 0.0
         self.action = Action(action)
@@ -310,16 +310,14 @@ class G1MotionController:
                     if name.startswith(side):
                         scale = stride if "hip_pitch" in name or "shoulder_pitch" in name else abs(stride)
                         self.qpos[idx] = self.home[idx] + scale * (self.qpos[idx] - self.home[idx])
-            self._step_over_edge(1 if self.route_time < self.route.stop else -1)
         elif self.action == Action.WAVE:
-            self._apply_wave()
-            blend = min(1.0, self.action_time / 0.35, max(0, (self.route.depart - self.route_time) / 0.35))
-            self.qpos[7:] = self.home[7:] + blend * (self.qpos[7:] - self.home[7:])
-            # 手腕先沿护栏内侧上提，再向观众伸出。
-            sweep = math.sin(math.pi * blend)
-            self.qpos[self._joint("right_shoulder_roll_joint")] -= 0.08 * blend
-            self.qpos[self._joint("right_shoulder_pitch_joint")] -= 0.55 * sweep + 0.6 * blend
-            self.qpos[self._joint("right_elbow_joint")] -= sweep + 0.4 * blend
+            # 面朝 +x，左掌朝 +y、指尖朝上。沿用二次贝塞尔轨迹与交接时序。
+            arm = slice(self._joint("left_shoulder_pitch_joint"), self._joint("left_wrist_yaw_joint") + 1)
+            target = HIGH_FIVE_TARGET
+            control = np.array([0.99, -0.40, 1.06, -0.99, 1.19, -0.17, 1.75])
+            u = smooth(min(1.0, (self.route_time - self.route.wave) / 0.55,
+                           (self.route.depart - self.route_time) / 0.50))
+            self.qpos[arm] = (1-u)**2 * self.home[arm] + 2*u*(1-u)*control + u*u*target
         elif self.action == Action.CELEBRATE:
             self._apply_celebrate()
             # 两臂逐渐展开、收回，脚下保持站定，腰部轻转向观众致意。
@@ -327,6 +325,28 @@ class G1MotionController:
             self.qpos[2] = pos[2]
             self.qpos[self._joint("waist_yaw_joint")] = 0.10 * math.sin(2.2 * self.action_time)
             self.qpos[7:] = self.home[7:] + blend * (self.qpos[7:] - self.home[7:])
+        return self.qpos.copy()
+
+    def _guard_interaction(self, base):
+        """停靠前后给观众留出净空，交接时平滑收束上肢，不改变动作时钟。"""
+        if self.route and self.upper_delta:
+            r = self.route
+            gain = min(1.0, self._guard_gain + self.model.opt.timestep / HANDOVER)
+            if r.gate and r.gate.confirmed:
+                remaining = max(r.stop - self.route_time, self.route_time - r.depart)
+                gain = min(gain, smooth(min(1.0, max(0.0, remaining / HANDOVER))))
+            # 只在叠加姿态接近观众或栏杆时缩小幅度，动作时钟和队列不受影响。
+            if r.gate and r.gate.near_platform(self.base_position[0]):
+                if self._probe is None:
+                    self._probe = mujoco.MjData(self.model)
+                while gain > 0:
+                    self._probe.qpos[:] = base + gain * (self.qpos - base)
+                    mujoco.mj_forward(self.model, self._probe)
+                    if r.gate.clear(self.model, self._probe):
+                        break
+                    gain = max(0.0, gain - 0.05)
+            self._guard_gain = gain
+            self.qpos[:] = base + gain * (self.qpos - base)
         return self.qpos.copy()
 
     def update(self, dt: float) -> np.ndarray:
@@ -338,7 +358,7 @@ class G1MotionController:
             self.release_left = HANDOVER
         if self.release_left > 0:
             self.release_left = max(0.0, self.release_left - dt)
-            if self.route and (self.route.stop <= self.route_time < self.route.depart
+            if self.route and (self.high_five_reserved
                                or self.route_time >= self.route.arrival):
                 self.release_left = 0.0
             gain = smooth(self.release_left / HANDOVER)
@@ -346,7 +366,7 @@ class G1MotionController:
                 self.qpos[idx] += gain * delta
             if not self.release_left:
                 self.upper_delta.clear()
-            return self.qpos.copy()
+            return self._guard_interaction(base)
         if self.upper_action is None:
             return base
         self.upper_time += dt
@@ -356,7 +376,7 @@ class G1MotionController:
             return base
         self.upper_delta.clear()
         self._audio_pose(self.upper_action, self.upper_time, smooth(min(1, self.acquire_time / HANDOVER)))
-        return self.qpos.copy()
+        return self._guard_interaction(base)
 
     def _base_update(self, dt: float) -> np.ndarray:
         if self.route is not None:

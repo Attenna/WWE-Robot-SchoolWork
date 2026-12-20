@@ -18,6 +18,7 @@ MESSAGES = {
     "high_five_preempt": "HIGH FIVE 抢占上层关节", "high_five_done": "HIGH FIVE 完成并交还关节",
     "action_paused": "声音动作暂时中断", "action_resumed": "声音动作恢复执行",
     "route_ended": "路线执行结束",
+    "route_phase_changed": "路线阶段变化",
     "plan_loaded": "已加载声音计划", "plan_due": "已到计划时间",
     "plan_delayed": "声音计划延迟", "plan_triggered": "已处理计划触发",
     "demo_ended": "声音演示结束",

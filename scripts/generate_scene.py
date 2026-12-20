@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import random
+import secrets
 import json
 from pathlib import Path
 import sys
@@ -34,17 +36,18 @@ AISLE_TOP_Z = 0.08
 GROUP_X = ROBOT_START[0] + (RING_APPROACH[0] - ROBOT_START[0]) / 3
 INTERACTION_X_MIN = GROUP_X - 2.25
 INTERACTION_X_MAX = GROUP_X + 2.25
-INTERACTION_ZONE_Y_MIN = 1.20
-INTERACTION_ZONE_Y_MAX = 3.10
-INTERACTION_BARRICADE_Y = INTERACTION_ZONE_Y_MAX
-INTERACTION_FAN_Y = 3.65
-INTERACTION_HAND_Y = 3.02
+# 保持原路线纵向互动位置，左掌指腹 FK 到达 y=0.485，掌体半厚 0.025。
+INTERACTION_HAND_Y = 0.485 + 0.025
+INTERACTION_BARRICADE_Y = INTERACTION_HAND_Y + 0.14
+INTERACTION_FAN_Y = INTERACTION_BARRICADE_Y + 0.24
+INTERACTION_ZONE_Y_MIN = -0.05
+INTERACTION_ZONE_Y_MAX = INTERACTION_BARRICADE_Y
 INTERACTION_HAND_Z = 1.30
-INTERACTION_SIGN_Y = 3.05
+INTERACTION_SIGN_Y = INTERACTION_FAN_Y - 0.08
 INTERACTION_SIGN_Z = 1.85
-INTERACTION_SIGN_LOW_Y = 3.30
+INTERACTION_SIGN_LOW_Y = INTERACTION_FAN_Y
 INTERACTION_SIGN_LOW_Z = 1.15
-INTERACTION_HAND_DOWN_Y = 3.62
+INTERACTION_HAND_DOWN_Y = INTERACTION_FAN_Y - 0.03
 INTERACTION_HAND_DOWN_Z = 0.95
 INTERACTION_ZONE_Z_MAX = 2.10
 INTERACTION_FAN_COUNT = 6
@@ -124,7 +127,7 @@ CAMERAS = [
     CameraSpec("overview", (-31.0, -22.0, 14.0), (-11.5, 0.0, 0.9), 54),
     CameraSpec("entrance", (-29.0, 5.5, 4.5), (-22.0, 0.0, 1.0), 55),
     CameraSpec("ringside", (6.8, -8.0, 4.8), (-0.5, 0.0, 1.0), 52),
-    CameraSpec("interaction_neg", (GROUP_X + 1.5, 0.4, 3.8), (GROUP_X, 3.1, 1.2), 50),
+    CameraSpec("interaction_neg", (GROUP_X + 1.5, -1.67, 3.8), (GROUP_X, INTERACTION_BARRICADE_Y, 1.2), 50),
 ]
 
 
@@ -163,8 +166,8 @@ def interaction_fan_xs() -> list[float]:
 
 def interaction_hand(x: float, hand_reaching: bool) -> tuple[float, float, float]:
     if hand_reaching:
-        return x, INTERACTION_HAND_Y, INTERACTION_HAND_Z
-    return x + 0.20, INTERACTION_FAN_Y - 0.03, INTERACTION_HAND_DOWN_Z
+        return x - 0.12, INTERACTION_HAND_Y, INTERACTION_HAND_Z
+    return x + 0.20, INTERACTION_HAND_DOWN_Y, INTERACTION_HAND_DOWN_Z
 
 
 def interaction_sign(x: float, sign_raised: bool) -> tuple[float, float, float]:
@@ -188,13 +191,15 @@ def interaction_fan(
     hand_x, hand_y, hand_z = interaction_hand(x, hand_reaching)
     sign_x, sign_y, sign_z = interaction_sign(x, sign_raised)
     if hand_reaching:
-        arm_start = (x, y, 1.25)
-        arm_end = (hand_x, hand_y - 0.04, hand_z - 0.02)
+        arm_start = (x - 0.15, y, 1.25)
+        arm_end = (hand_x, hand_y + 0.055, hand_z - 0.055)
+        hand_shape = 'type="box" size="0.060 0.025 0.085"'
     else:
+        hand_shape = 'type="sphere" size="0.075"'
         arm_start = (x + 0.18, y, 1.25)
         arm_end = (hand_x, hand_y + 0.03, hand_z + 0.03)
     return [
-        geom(name + "_legs", f'type="capsule" fromto="{x:.3f} {y:.3f} 0.04 {x:.3f} {y:.3f} 0.58" size="0.12" rgba="0.08 0.10 0.16 1" {common}'),
+        geom(name + "_legs", f'type="capsule" fromto="{x:.3f} {y:.3f} 0.24 {x:.3f} {y:.3f} 0.58" size="0.12" rgba="0.08 0.10 0.16 1" {common}'),
         geom(name + "_body", f'type="capsule" pos="{x:.3f} {y:.3f} 0.95" size="0.17 0.30" rgba="{color}" {common}'),
         geom(name + "_head", f'type="sphere" pos="{x:.3f} {y:.3f} 1.55" size="0.14" rgba="0.72 0.52 0.38 1" {common}'),
         geom(
@@ -202,8 +207,8 @@ def interaction_fan(
             f'type="capsule" fromto="{arm_start[0]:.3f} {arm_start[1]:.3f} {arm_start[2]:.3f} '
             f'{arm_end[0]:.3f} {arm_end[1]:.3f} {arm_end[2]:.3f}" size="0.055" rgba="{color}" {common}',
         ),
-        geom(name + "_hand", f'type="sphere" pos="{hand_x:.3f} {hand_y:.3f} {hand_z:.3f}" size="0.075" rgba="0.78 0.58 0.42 1" {common}'),
-        geom(name + "_sign", f'type="box" pos="{sign_x:.3f} {sign_y:.3f} {sign_z:.3f}" size="0.22 0.02 0.15" rgba="{sign_color}" {common}'),
+        geom(name + "_hand", f'{hand_shape} pos="{hand_x:.3f} {hand_y:.3f} {hand_z:.3f}" rgba="0.78 0.58 0.42 1" {common}'),
+        geom(name + "_sign", f'type="box" pos="{sign_x:.3f} {sign_y:.3f} {sign_z:.3f}" size="0.22 0.02 0.15" quat="1 0 0 0" rgba="{sign_color}" {common}'),
         geom(
             name + "_sign_handle",
             f'type="capsule" fromto="{x:.3f} {y - 0.05:.3f} 1.10 {sign_x:.3f} {sign_y:.3f} {sign_z - 0.15:.3f}" '
@@ -213,35 +218,81 @@ def interaction_fan(
 
 
 def interaction_dock() -> list[float]:
-    # 机器人转向正 y 侧观众，让右掌对准中间伸出的手。
-    x = interaction_fan_xs()[INTERACTION_FAN_COUNT // 2]
-    return [round(x - 0.13, 3), INTERACTION_HAND_Y - 0.52, 0.79]
+    return REFERENCE.dock
 
 
-def interaction_group() -> list[str]:
-    center = 0.5 * (INTERACTION_X_MIN + INTERACTION_X_MAX)
+@dataclass(frozen=True)
+class Layout:
+    center: float
+    xs: tuple
+    variants: tuple
+    colors: tuple
+    seed: int | None = None
+
+    @property
+    def dock(self):
+        # 3.1 目标姿态的左掌接触点在基座前方 0.010 米。
+        return [round(self.xs[3] - 0.13, 3), ROBOT_START[1], ROBOT_START[2]]
+
+    @property
+    def cameras(self):
+        cam = CAMERAS[-1]
+        dx = self.center - GROUP_X
+        return [*CAMERAS[:-1], CameraSpec(cam.name, (cam.position[0] + dx, *cam.position[1:]),
+                                         (cam.target[0] + dx, *cam.target[1:]), cam.fovy)]
+
+
+REFERENCE = Layout(GROUP_X, tuple(interaction_fan_xs()), tuple(INTERACTION_VARIANTS),
+                   tuple(i % len(SIGN_COLORS) for i in range(INTERACTION_FAN_COUNT)))
+
+
+def random_layout(seed=None):
+    seed = secrets.randbits(63) if seed is None else seed
+    rng = random.Random(seed)
+    length = RING_APPROACH[0] - ROBOT_START[0]
+    # 整个平台的两端都必须在路线中间 60% 内。
+    center = round(rng.uniform(ROBOT_START[0] + 0.2 * length + 2.25,
+                               RING_APPROACH[0] - 0.2 * length - 2.25), 3)
+    xs = tuple(round(center + (i - 2.5) * 0.74 + rng.uniform(-0.075, 0.075), 3)
+               for i in range(INTERACTION_FAN_COUNT))
+    green = set(rng.sample(range(len(xs)), rng.randint(1, 3)))
+    colors = tuple(3 if i in green else rng.randrange(3) for i in range(len(xs)))
+    variants = tuple((i in green or rng.random() < 0.4, i == 3 or rng.random() < 0.4)
+                     for i in range(len(xs)))
+    # 3.3.1: only repair layouts that have no eligible green-sign holder.
+    # Keep existing valid layouts identical for the same seed.
+    if not any(variants[i][0] and variants[i][1] for i in green):
+        owner = rng.choice(sorted(green))
+        variants = tuple((True, True) if i == owner else variant
+                         for i, variant in enumerate(variants))
+    return Layout(center, xs, variants, colors, seed)
+
+
+def interaction_group(layout=REFERENCE) -> list[str]:
+    center = layout.center
     half_length = 0.5 * (INTERACTION_X_MAX - INTERACTION_X_MIN)
     zone_center_y = 0.5 * (INTERACTION_ZONE_Y_MIN + INTERACTION_ZONE_Y_MAX)
     zone_half_y = 0.5 * (INTERACTION_ZONE_Y_MAX - INTERACTION_ZONE_Y_MIN)
     out = [
         '    <!-- 入场通道旁的互动前排：站立观众、手/应援牌、互动带边界 -->',
-        geom("barricade_int_neg", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 0.50" size="{half_length:.3f} 0.06 0.50" rgba="0.12 0.16 0.25 1" contype="0" conaffinity="0"'),
-        geom("barricade_int_neg_top", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 1.02" size="{half_length:.3f} 0.07 0.03" material="steel" contype="0" conaffinity="0"'),
-        geom("interaction_zone_edge_aisle", f'type="box" pos="{center:.3f} {INTERACTION_ZONE_Y_MIN:.3f} 0.02" size="{half_length:.3f} 0.03 0.006" material="green_led" contype="0" conaffinity="0"'),
-        geom("interaction_zone_edge_barricade", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 0.02" size="{half_length:.3f} 0.03 0.006" material="green_led" contype="0" conaffinity="0"'),
-        geom("interaction_zone_end_west", f'type="box" pos="{INTERACTION_X_MIN:.3f} {zone_center_y:.3f} 0.02" size="0.03 {zone_half_y:.3f} 0.006" material="green_led" contype="0" conaffinity="0"'),
-        geom("interaction_zone_end_east", f'type="box" pos="{INTERACTION_X_MAX:.3f} {zone_center_y:.3f} 0.02" size="0.03 {zone_half_y:.3f} 0.006" material="green_led" contype="0" conaffinity="0"'),
+        geom("interaction_platform", f'type="box" pos="{center:.3f} {INTERACTION_FAN_Y:.3f} 0.100" size="{half_length:.3f} 0.18 0.020" material="steel"'),
+        geom("barricade_int_neg", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 0.49" size="{half_length:.3f} 0.06 0.41" rgba="0.12 0.16 0.25 1" contype="0" conaffinity="0"'),
+        geom("barricade_int_neg_top", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 0.93" size="{half_length:.3f} 0.07 0.03" material="steel" contype="0" conaffinity="0"'),
+        geom("interaction_zone_edge_aisle", f'type="box" pos="{center:.3f} {INTERACTION_ZONE_Y_MIN:.3f} 0.087" size="{half_length:.3f} 0.012 0.006" material="green_led" contype="0" conaffinity="0"'),
+        geom("interaction_zone_edge_barricade", f'type="box" pos="{center:.3f} {INTERACTION_BARRICADE_Y:.3f} 0.087" size="{half_length:.3f} 0.012 0.006" material="green_led" contype="0" conaffinity="0"'),
+        geom("interaction_zone_end_west", f'type="box" pos="{center - half_length:.3f} {zone_center_y:.3f} 0.087" size="0.012 {zone_half_y:.3f} 0.006" material="green_led" contype="0" conaffinity="0"'),
+        geom("interaction_zone_end_east", f'type="box" pos="{center + half_length:.3f} {zone_center_y:.3f} 0.087" size="0.012 {zone_half_y:.3f} 0.006" material="green_led" contype="0" conaffinity="0"'),
     ]
-    dock = interaction_dock()
-    out.append(geom("interaction_guide", f'type="box" pos="{dock[0]:.3f} {dock[1]/2:.3f} 0.101" size="0.04 {dock[1]/2:.3f} 0.005" material="green_led" contype="0" conaffinity="0"'))
-    for index, x in enumerate(interaction_fan_xs()):
-        sign_raised, hand_reaching = INTERACTION_VARIANTS[index % len(INTERACTION_VARIANTS)]
+    dock = layout.dock
+    out.append(geom("interaction_guide", f'type="box" pos="{dock[0]:.3f} 0.35 0.09" size="0.08 0.018 0.005" material="green_led" contype="0" conaffinity="0"'))
+    for index, x in enumerate(layout.xs):
+        sign_raised, hand_reaching = layout.variants[index]
         out.extend(
             interaction_fan(
                 f"fan_int_neg_{index}",
                 x,
                 AUDIENCE_COLORS[index % len(AUDIENCE_COLORS)],
-                SIGN_COLORS[index % len(SIGN_COLORS)],
+                SIGN_COLORS[layout.colors[index]],
                 sign_raised=sign_raised,
                 hand_reaching=hand_reaching,
             )
@@ -249,7 +300,7 @@ def interaction_group() -> list[str]:
     return out
 
 
-def build() -> str:
+def build(layout=REFERENCE) -> str:
     out = [
         '<mujoco model="G1 interactive entrance arena">',
         '  <include file="g1.xml"/>',
@@ -337,8 +388,8 @@ def build() -> str:
                         wave=(row + col) % 4 == 0,
                     )
                 )
-    out.extend(interaction_group())
-    out.extend(cam.xml() for cam in CAMERAS)
+    out.extend(interaction_group(layout))
+    out.extend(cam.xml() for cam in layout.cameras)
     out.extend([
         '  </worldbody>',
         '</mujoco>',
@@ -347,10 +398,10 @@ def build() -> str:
     return "\n".join(out)
 
 
-def build_manifest(xml: str, scene_hash: str | None = None) -> dict[str, object]:
+def build_manifest(xml: str, scene_hash: str | None = None, *, layout=REFERENCE) -> dict[str, object]:
     fans = []
-    for index, x in enumerate(interaction_fan_xs()):
-        sign_raised, hand_reaching = INTERACTION_VARIANTS[index % len(INTERACTION_VARIANTS)]
+    for index, x in enumerate(layout.xs):
+        sign_raised, hand_reaching = layout.variants[index]
         hand_x, hand_y, hand_z = interaction_hand(x, hand_reaching)
         sign_x, sign_y, sign_z = interaction_sign(x, sign_raised)
         fans.append(
@@ -364,11 +415,14 @@ def build_manifest(xml: str, scene_hash: str | None = None) -> dict[str, object]
                 "hand": [round(hand_x, 3), round(hand_y, 3), round(hand_z, 3)],
                 "sign": [round(sign_x, 3), round(sign_y, 3), round(sign_z, 3)],
                 "hand_geom": f"fan_int_neg_{index}_hand",
+                "green": layout.colors[index] == 3,
+                "sign_front": [0, -1, 0],
                 "sign_geom": f"fan_int_neg_{index}_sign",
             }
         )
     return {
         "schema_version": 1,
+        "seed": layout.seed,
         "generated_by": "scripts/generate_scene.py",
         "scene": "G1 interactive entrance arena",
         "scene_hash": scene_hash or hashlib.sha256(xml.encode("utf-8")).hexdigest(),
@@ -381,8 +435,8 @@ def build_manifest(xml: str, scene_hash: str | None = None) -> dict[str, object]
         },
         "interaction_zone": {
             "side": "pos",
-            "dock": interaction_dock(),
-            "x": [round(INTERACTION_X_MIN, 3), round(INTERACTION_X_MAX, 3)],
+            "dock": layout.dock,
+            "x": [round(layout.center - 2.25, 3), round(layout.center + 2.25, 3)],
             "y": [INTERACTION_ZONE_Y_MIN, INTERACTION_ZONE_Y_MAX],
             "z": [0.0, INTERACTION_ZONE_Z_MAX],
             "barricade_y": INTERACTION_BARRICADE_Y,
@@ -394,8 +448,23 @@ def build_manifest(xml: str, scene_hash: str | None = None) -> dict[str, object]
         },
         "audience": {"seated": 48, "interaction": len(fans)},
         "fans": fans,
-        "cameras": {cam.name: cam.manifest() for cam in CAMERAS},
+        "cameras": {cam.name: cam.manifest() for cam in layout.cameras},
     }
+
+
+def generate_run(seed=None):
+    """为单次演示生成独立 XML 与清单，不覆盖基准场景。"""
+    layout = random_layout(seed)
+    folder = ROOT / "output" / "hf32" / str(layout.seed)
+    folder.mkdir(parents=True, exist_ok=True)
+    xml = build(layout).replace('file="g1.xml"', 'file="../../../assets/unitree_g1/g1.xml"')
+    xml = xml.replace('g1.xml"/>', 'g1.xml"/>\n  <compiler meshdir="../../../assets/unitree_g1/assets"/>')
+    path = folder / "arena.xml"
+    path.write_text(xml, encoding="utf-8", newline="\n")
+    manifest = build_manifest(xml, layout=layout)
+    (folder / "scene_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path
 
 
 if __name__ == "__main__":

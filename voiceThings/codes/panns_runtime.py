@@ -36,11 +36,10 @@ def load_encoder(checkpoint=data.CHECKPOINT):
     if sha256(checkpoint) != CHECKPOINT_SHA256:
         raise ValueError("CNN14 权重 SHA-256 不符")
     import torch
-    if not torch.cuda.is_available():
-        raise RuntimeError("CNN14 需要 CUDA")
     from panns_inference import AudioTagging
-    encoder = AudioTagging(checkpoint_path=str(checkpoint), device="cuda")
-    if not str(encoder.device).startswith("cuda"):
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    encoder = AudioTagging(checkpoint_path=str(checkpoint), device=device)
+    if torch.cuda.is_available() and not str(encoder.device).startswith("cuda"):
         raise RuntimeError("CNN14 未加载到 CUDA")
     return encoder
 

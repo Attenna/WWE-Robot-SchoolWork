@@ -134,13 +134,24 @@ class ColorContourDetector:
                     fan_id=fan_id,
                     world=world,
                     confidence=float(confidence),
+                    hand="raised" if world[2] >= 1.15 else "down",
                     bbox=bbox,
                     camera=self.camera_name,
                 )
             )
         return detections
 
+    def analyze_green_signs(self, frame: np.ndarray):
+        from .green_signs import analyze_green_signs
+        self._check_frame(frame)
+        return analyze_green_signs(frame)
+
+    def detect_green_signs(self, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
+        """绿牌专用路径，全图像素判定，不使用手部或通用牌的投影先验。"""
+        return self.analyze_green_signs(frame).boxes
+
     def detect_signs(self, frame: np.ndarray) -> list[SignDetection]:
+        """兼容原始多色应援牌接口，不能将其结果作为绿牌输出。"""
         self._check_frame(frame)
         kernel = np.ones((3, 3), dtype=np.uint8)
         detections: list[SignDetection] = []

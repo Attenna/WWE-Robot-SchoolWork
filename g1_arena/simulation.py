@@ -80,6 +80,9 @@ class ArenaSimulation:
 
     def step(self, steps: int = 1) -> None:
         for _ in range(steps):
+            route = self.controller.route
+            if route and route.gate:
+                route.gate.update(self)
             self.data.qpos[:] = self.controller.update(self.timestep)
             self.data.time += self.timestep
             mujoco.mj_forward(self.model, self.data)

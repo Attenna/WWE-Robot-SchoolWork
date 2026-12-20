@@ -17,11 +17,22 @@ def test_mirrored_front_row():
     with ArenaSimulation() as sim:
         bodies = [sim.model.geom(fan.id + "_body").pos for fan in manifest.fans]
         assert len(bodies) == 6
-        assert np.mean(bodies, axis=0) == pytest.approx([center, 3.65, 0.95], abs=0.001)
+        assert np.mean(bodies, axis=0) == pytest.approx([center, 0.89, 0.95], abs=0.001)
         assert np.diff([p[0] for p in bodies]) == pytest.approx([0.74] * 5)
         for fan in manifest.fans:
             assert sim.model.geom(fan.hand_geom).pos == pytest.approx(fan.hand)
             assert sim.model.geom(fan.sign_geom).pos == pytest.approx(fan.sign)
+
+
+def test_reaching_hands_enter_interaction_zone():
+    manifest = load_manifest()
+    reaching = [fan for fan in manifest.fans if fan.hand_reaching]
+    assert len(reaching) >= 1
+    # 伸手锚点进入互动带，不再停留在护栏后方；身体仍留在护栏后。
+    assert all(fan.hand[1] == pytest.approx(0.51) for fan in reaching)
+    assert all(fan.hand[0] == pytest.approx(fan.sign[0] - 0.12) for fan in reaching)
+    assert all(fan.hand[1] < manifest.zone.barricade_y for fan in reaching)
+    assert all(fan.hand[2] == pytest.approx(1.30) for fan in reaching)
 
 
 def test_full_route_speed_and_locality():
@@ -41,22 +52,22 @@ def test_full_route_speed_and_locality():
         assert np.max(np.linalg.norm(velocity, axis=1)) <= 0.501
         assert np.max(np.linalg.norm(acceleration, axis=1)) <= 0.3
         assert GUIDE_RADIUS == 0.75
+        assert route.dock[2] == pytest.approx(ROBOT_START[2])
+        assert route.depart - route.wave == pytest.approx(1.25)
         outside = np.linalg.norm(positions[:, :2] - route.dock[:2], axis=1) >= GUIDE_RADIUS
         assert np.allclose(positions[outside, 2], ROBOT_START[2])
-        assert route.start_x < route.dock[0] - 3
+        assert route.start_x < route.dock[0]
         yaw = np.unwrap(yaw)
         mid = (yaw[:-1] + yaw[1:]) / 2
         sideways = -velocity[:, 0]*np.sin(mid) + velocity[:, 1]*np.cos(mid)
         forward = velocity[:, 0]*np.cos(mid) + velocity[:, 1]*np.sin(mid)
         assert np.max(abs(sideways)) < 0.001
         times = np.arange(len(forward))*dt
-        turn = (times >= route.depart) & (times < route.turn_end)
-        assert forward[~turn].min() > -1e-6
-        assert forward[turn].min() < -0.10
-        assert forward[turn][-1] > 0.20
-        assert np.max(velocity[turn, 1]) < 1e-5
-        assert route.return_start[1] < route.dock[1] - 1.0
-        assert np.max(abs(np.diff(yaw))) < 1.5*dt
+        assert np.allclose(positions[:, 1], ROBOT_START[1])
+        assert np.allclose(yaw, 0)
+        assert forward.min() >= -1e-6
+        assert forward[times > route.depart].max() == pytest.approx(0.5)
+        assert route.depart - route.stop == pytest.approx(1.40)
         assert np.allclose(positions[math.ceil(route.stop/dt):int(route.depart/dt)], route.dock)
         assert positions[0] == pytest.approx(ROBOT_START)
         assert positions[120] == pytest.approx([-23.65, 0, 0.87])
@@ -114,25 +125,66 @@ def test_final_pose_blends_to_standing():
         assert np.allclose(poses[-1, 7:], sim.controller.home[7:])
 
 
-def test_clearance_at_hand_and_feet():
+def test_platform_on_aisle_and_obstacle_clearance():
+    from g1_arena.route import EntranceRoute, Obstacle
+
+    with ArenaSimulation() as sim:
+        platform = sim.model.geom("interaction_platform")
+        rail = sim.model.geom("barricade_int_neg_top")
+        aisle = sim.model.geom("entrance_aisle")
+        assert platform.pos[2] - platform.size[2] == pytest.approx(aisle.pos[2] + aisle.size[2])
+        assert 0.45 < rail.pos[1] - rail.size[1] < platform.pos[1] - platform.size[1]
+        assert platform.pos[1] + platform.size[1] < aisle.size[1]
+        for fan in load_manifest().fans:
+            assert sim.model.geom(fan.id + "_body").pos[1] == pytest.approx(platform.pos[1])
+        route = EntranceRoute(load_manifest().zone.dock, obstacle=Obstacle(-12, -11.7, 0.1, 0.4, "left"))
+        assert any(route.sample(t)[0][1] < 0 for t in np.arange(route.depart, route.arrival, 0.1))
+
+
+def test_high_five_geometry():
+    from perception.robot import hand_positions
+
     with ArenaSimulation() as sim:
         start_action(sim, "full")
-        model = sim.model
-        wrist = np.flatnonzero(model.geom_bodyid == model.body("right_wrist_yaw_link").id)
-        feet = np.flatnonzero(np.isin(model.geom_bodyid, [
-            model.body(side + "_ankle_roll_link").id for side in ("left", "right")
-        ]))
-        fan = load_manifest().fans[3]
-        obstacles = [model.geom(n).id for n in ("barricade_int_neg", "barricade_int_neg_top",
-                                                 fan.hand_geom, fan.id + "_arm")]
-        edge = model.geom("aisle_edge_left")
         route = sim.controller.route
-        for _ in range(math.ceil(route.rejoin / sim.timestep)):
+        m, d = sim.model, sim.data
+        fan = load_manifest().fans[3]
+        target = m.geom(fan.hand_geom).id
+        robot = np.flatnonzero(m.geom_bodyid)
+        obstacles = np.array([i for i in range(m.ngeom) if m.geom(i).name.startswith(
+            ("fan_int_neg_", "barricade_int_neg", "interaction_platform", "aisle_edge_"))])
+        palm, = [i for i in robot if m.geom_type[i] == mujoco.mjtGeom.mjGEOM_MESH
+                 and m.geom_dataid[i] == m.mesh("left_rubber_hand").id]
+        contact = []
+        for _ in range(math.ceil(route.end / sim.timestep)):
             sim.step()
-            if abs(sim.data.qpos[1] - edge.pos[1]) < 0.6:
-                for foot in feet:
-                    assert mujoco.mj_geomDistance(model, sim.data, foot, edge.id, 0.02, None) > 0
-            if route.stop < sim.data.time < route.depart:
-                for hand in wrist:
-                    for obstacle in obstacles:
-                        assert mujoco.mj_geomDistance(model, sim.data, hand, obstacle, 0.02, None) > 0
+            if route.stop <= d.time < route.depart:
+                np.testing.assert_allclose(d.qpos[:3], route.dock)
+                np.testing.assert_allclose(d.qpos[7:22], sim.controller.home[7:22])
+                assert np.all(d.qpos[-14:-7] >= m.jnt_range[-14:-7, 0])
+                assert np.all(d.qpos[-14:-7] <= m.jnt_range[-14:-7, 1])
+                assert not any(all(m.geom_bodyid[c.geom]) for c in d.contact)
+                gap = mujoco.mj_geomDistance(m, d, palm, target, 1, None)
+                assert gap >= 0
+                if gap < 1e-5:
+                    contact.append(d.time)
+                    assert np.linalg.norm(hand_positions(m, d)["left"] - d.geom_xpos[target]) < 0.10
+                    assert d.body("left_wrist_yaw_link").xmat.reshape(3, 3)[1, 1] < -0.99
+            # 用包围球排除远处的几何体，包含不参与默认碰撞的视觉网格。
+            platform = m.geom("interaction_platform")
+            if abs(d.qpos[0] - platform.pos[0]) > platform.size[0] + 1.0:
+                continue
+            # 静态障碍物的局部包围盒转为世界轴对齐包围盒，避免长灯带的包围球覆盖全场。
+            rot = d.geom_xmat[obstacles].reshape(-1, 3, 3)
+            half = np.einsum("ijk,ik->ij", abs(rot), m.geom_aabb[obstacles, 3:])
+            center = d.geom_xpos[obstacles] + np.einsum("ijk,ik->ij", rot, m.geom_aabb[obstacles, :3])
+            delta = np.maximum(0, abs(d.geom_xpos[robot, None] - center) - half)
+            bound = m.geom_rbound[robot, None] + 0.04
+            rows, cols = np.nonzero(np.sum(delta**2, axis=2) < bound**2)
+            for i, j in zip(robot[rows], obstacles[cols]):
+                if i == palm and j == target:
+                    continue
+                gap = mujoco.mj_geomDistance(m, d, i, j, 1, None)
+                assert gap > 0, (d.time, m.body(m.geom_bodyid[i]).name, m.geom(j).name, gap)
+        assert contact[-1] - contact[0] >= 0.18
+        assert d.qpos[:3] == pytest.approx(RING_APPROACH)

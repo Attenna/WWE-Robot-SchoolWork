@@ -88,7 +88,7 @@ def create_perception(
             camera=camera,
             width=width,
             height=height,
-            detect_non_reaching=False,  # 事件路径只考虑伸手的观众
+            detect_non_reaching=True,  # 先检测全部可见手部，再由 RGB 观测判断举手状态
         )
         high_five_config = config or HighFiveConfig(source="vision", mode="color_baseline")
         return VisionPerception(

@@ -27,6 +27,8 @@ class DetectionFrame:
     height: int
     hands: tuple[HandDetection, ...]
     signs: tuple[SignDetection, ...]
+    # RGB 绿牌专用像素框，不复用多色应援牌的 ROI 检测结果。
+    green_signs: tuple[tuple[int, int, int, int], ...] = ()
 
 
 @runtime_checkable
@@ -70,6 +72,7 @@ class FrameDetectionSource:
         hands = tuple(self.detector.detect(frame, timestamp))
         detect_signs = getattr(self.detector, "detect_signs", None)
         signs = tuple(detect_signs(frame)) if callable(detect_signs) else ()
+        green = getattr(self.detector, "detect_green_signs", None)
         return DetectionFrame(
             timestamp=float(timestamp),
             camera=self.camera,
@@ -77,6 +80,7 @@ class FrameDetectionSource:
             height=self.height,
             hands=hands,
             signs=signs,
+            green_signs=tuple(green(frame)) if callable(green) else (),
         )
 
     def detect(self, sim: ArenaSimulation) -> DetectionFrame:

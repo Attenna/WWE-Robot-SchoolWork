@@ -27,7 +27,18 @@ RESPECT、WELCOME，在 HEEL 下依次对应 DISMISSIVE、CUP EAR、ARROGANCE。
 
 G1 入场参数集中在 `g1_arena/config.py`。机器人从 (-24.15, 0, 0.87) 沿通道走到 (-4.15, 0, 0.87)，默认速度 0.5 m/s、步态频率 0.85 Hz，20 米用时 40 秒。独立 entrance 图形演示到达后挥手、庆祝。无界面验证完整行走使用 `python run_demo.py --action entrance --headless --seconds 40`。
 
-默认演示 `full` 从舞台沿中心线前进，在路程三分之一处与正 y 侧观众击掌。收手后沿弧线撤步，边走边转向主通道；到擂台前用 4 秒平滑减速，停稳后展臂庆祝并收势。全程约 81.48 秒。绿色引导带的作用半径为 0.75 米。默认采用 Ground Truth；可用 `python run_demo.py --headless --perception color` 验证视觉事件。独立 `interaction` 使用同一条局部引导路线，在挥手结束后停止。
+默认演示 `full` 沿 y=0 朝 +x 行进，巡航速度 0.5 米/秒。停靠前后各用 3 秒减速和起步，停靠 1.40 秒，终点前减速 4 秒并庆祝，全程约 50.40 秒。观众平台在路线中间 60% 内随机布置。运行 `python run_demo.py --seed 7` 可复现布局，省略种子时生成并打印新种子。运行场景和清单保存在 `output/hf32/<seed>/`，默认资产仍供固定场景测试与数据集使用。
+
+HIGH FIVE 3.2 沿用左臂轨迹。基座与目标手水平距离进入 0.80 米后观察，退出距离 0.88 米。距停靠点纵向 0.25 米内连续 3 帧确认举手和目标姿态可达，停稳时才抢占上肢。几何保护仅在叠加动作可能碰撞或停靠交接时限幅。接触事件使用实际掌心 FK 和网格间距，容差 0.01 毫米。收手后按原时钟归还关节。`none` 保留路线停靠时序，关闭识别、抢占和击掌。
+
+运行 `python scripts/plot_walk_route.py --seed 7` 生成俯视图。安装可选 CV 依赖后运行 `python scripts/eval_green_signs.py` 评估 RGB 绿牌检测。绿色牌面固定朝 −y。颜色模式用相机图像识别，手部使用清单投影窗口，绿牌使用全图 HSV 和四边形轮廓。
+
+### HIGH FIVE 3.2.1 绿牌相机调试
+
+安装 `requirements-cv.txt` 后运行 `python run_demo.py --seed 7 --perception color --camera interaction_neg --green-debug`。独立 Tk 面板显示当前查看器的 RGB、HSV 二值图、候选轮廓和最终绿框，跟随视角变化，最多每秒更新 10 次。画面按 960×540 重新渲染，不包含 HUD。橙色标记被排除的目标，底部列出原因计数与绿色牌子的像素中心、面积、宽高比和几何评分。评分未经概率校准。关闭面板不影响演示。加 `--headless --seconds 2` 可导出指定固定相机末帧到 `output/hf32/7/green_debug/interaction_neg/`。
+
+`DetectionFrame.green_signs` 和 `ColorContourDetector.detect_green_signs(rgb)` 输出绿牌专用像素框。原 `signs` 和 `detect_signs()` 保留多色应援牌语义，不能用作绿牌结果。击掌手部识别仍使用固定的 `interaction_neg` 相机。运行 `python scripts/eval_green_signs.py` 可复测 10 个种子的 90 帧，指标写入 `output/hf321/green.json`。评估在 RGB 检测完成后使用同帧 MuJoCo 可见像素框按 IoU ≥ 0.5 一对一匹配，视野外或完全遮挡另计。
+
 
 基于 **MuJoCo 4.0.1 + Python** 的可运行源码，对应《智能交互机器人项目介绍》中的“模块 01：仿真环境与机器人本体”，并提供事件、状态和动作接口供其他模块集成。
 
@@ -146,10 +157,10 @@ python -m venv .venv
 
 ### 感知层（Ground Truth）
 
-`--action interaction` 会让机器人走到互动带的中间观众前，随后挥手；`--perception ground_truth` 用清单里的观众手锚点和 G1 掌心 FK 计算距离，产生一次 `high_five` 事件。事件目前只打印并写入 `last_event`，动作映射留给决策/控制层。
+`--action interaction` 会让机器人走到互动带的中间观众前，随后击掌；`--perception ground_truth` 用清单里的观众手锚点和 G1 掌心 FK 计算距离，产生一次 `high_five` 事件。事件目前只打印并写入 `last_event`，动作映射留给决策/控制层。
 
 ```powershell
-# 图形界面：走到互动带、挥手、打印 high_five 事件
+# 图形界面：走到互动带、击掌、打印 high_five 事件
 .\.venv\Scripts\python.exe run_demo.py --action interaction --perception ground_truth
 
 # 无界面：自动按路程运行完整击掌流程并截图
@@ -278,7 +289,7 @@ from perception import HandDetection, VisionPerception
 
 class MyDetector:
     def detect(self, frame, timestamp):
-        return [HandDetection(fan_id="fan_int_neg_3", world=(-17.113, 3.02, 1.3), confidence=0.9)]
+        return [HandDetection(fan_id="fan_int_neg_3", world=(-17.233, 0.51, 1.3), confidence=0.9)]
 
 perception = VisionPerception(MyDetector(), camera="interaction_neg")
 for event in perception.poll(sim):

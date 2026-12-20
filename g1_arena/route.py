@@ -1,113 +1,95 @@
-"""以弧长描述前进行走，以路径切线控制机身朝向。"""
-import math
+"""沿入场中心线直行，在互动点平滑停步和起步。"""
+from dataclasses import dataclass
+import random
 
 import numpy as np
 
-from .config import GUIDE_RADIUS, RING_APPROACH, ROBOT_START, WALK_SPEED
+from .config import RING_APPROACH, ROBOT_START, WALK_SPEED
 
 
 def smooth(u):
     return u**3 * (10 + u * (-15 + 6*u))
 
 
-def integrate_xy(samples, yaw, speed):
-    velocity = np.array([np.cos(yaw), np.sin(yaw)]) * speed
-    steps = (velocity[:, 1:] + velocity[:, :-1]) * np.diff(samples) / 2
-    return np.column_stack((np.zeros(2), steps.cumsum(axis=1)))
+@dataclass(frozen=True)
+class Obstacle:
+    x0: float
+    x1: float
+    y0: float
+    y1: float
+    side: str  # "left" = +y， "right" = -y
 
 
-class RetreatTurn:
-    """倒步脱离停靠点，随后向前迈入返程弧线。"""
-
-    def __init__(self, start_yaw, end_yaw):
-        self.duration = 10.0
-        self.start_yaw = start_yaw
-        self.end_yaw = end_yaw
-        self.grid = np.linspace(0, 1, 4097)
-        yaw = self.heading(self.grid)
-        # 速度随机身朝向换向，世界坐标的 y 速度始终朝通道一侧。
-        speed = -0.26 * np.sin(yaw) * smooth(np.minimum(1, self.grid / 0.25))
-        self.xy = integrate_xy(self.grid * self.duration, yaw, speed)
-        self.exit_speed = speed[-1]
-
-    def heading(self, u):
-        return self.start_yaw + (self.end_yaw - self.start_yaw) * smooth(u)
-
-    def offset(self, u):
-        return np.array([np.interp(u, self.grid, axis) for axis in self.xy])
+def generate_obstacle(seed=None):
+    rng = random.Random(seed)
+    size = 0.3
+    side = rng.choice(("left", "right"))
+    x0 = rng.uniform(-12.0, -10.0 - size)
+    if side == "left":
+        y0, y1 = 1.0 - size, 1.0
+    else:
+        y0, y1 = -1.0, -1.0 + size
+    return Obstacle(x0, x0 + size, y0, y1, side)
 
 
-class TurningArc:
-    """对单位切向量积分，再按观众与中心线的间距缩放弧长。"""
-
-    def __init__(self, lateral, inbound):
-        self.inbound = inbound
-        self.grid = np.linspace(0, 1, 4097)
-        yaw = self.heading(self.grid)
-        self.xy = integrate_xy(self.grid, yaw, 1.0)
-        self.length = abs(lateral / self.xy[1, -1])
-        self.xy *= self.length
-        self.duration = 2 * self.length / WALK_SPEED
-
-    def heading(self, u):
-        if self.inbound:
-            return 0.75 * math.pi * smooth(u*u)
-        return 2 * math.pi - math.pi / 3 * (1 - smooth(u))
-
-    def offset(self, u):
-        return np.array([np.interp(u, self.grid, axis) for axis in self.xy])
+def bypass_offset(x, obstacle, margin=0.45, ramp=0.8):
+    """根据 x 位置返回 y 偏移，平滑绕开障碍。"""
+    if obstacle is None:
+        return 0.0
+    if x < obstacle.x0 - ramp or x > obstacle.x1 + ramp:
+        return 0.0
+    if x < obstacle.x0:
+        w = smooth((x - (obstacle.x0 - ramp)) / ramp)
+    elif x > obstacle.x1:
+        w = smooth(((obstacle.x1 + ramp) - x) / ramp)
+    else:
+        w = 1.0
+    if obstacle.side == "left":
+        return -w * margin
+    return w * margin
 
 
 class EntranceRoute:
-    def __init__(self, dock, interaction_only=False):
-        self.dock = np.array(dock, dtype=float)
-        self.inbound = TurningArc(dock[1], True)
-        self.turn = RetreatTurn(self.inbound.heading(1), 5 * math.pi / 3)
-        self.return_start = self.dock[:2] + self.turn.offset(1)
-        self.outbound = TurningArc(self.return_start[1], False)
-        self.return_duration = 2 * self.outbound.length / (self.turn.exit_speed + WALK_SPEED)
-        self.start_x = dock[0] - self.inbound.xy[0, -1]
+    def __init__(self, dock, interaction_only=False, obstacle=None):
+        # 互动只指定纵向位置，横向和高度始终取入场中心线。
+        self.dock = np.array([dock[0], *ROBOT_START[1:]])
+        self.gate = None
+        self.ramp = 3.0
+        self.start_x = self.dock[0] - WALK_SPEED * self.ramp / 2
         self.entry = (self.start_x - ROBOT_START[0]) / WALK_SPEED
-        self.stop = self.entry + self.inbound.duration
-        self.wave = self.stop + 0.4
-        self.depart = self.wave + 4
-        self.turn_end = self.depart + self.turn.duration
-        self.rejoin = self.turn_end + self.return_duration
+        self.stop = self.entry + self.ramp
+        self.wave = self.stop + 0.15
+        self.depart = self.wave + 1.25
+        self.turn_end = self.depart  # 兼容阶段查询，直行没有转身段。
+        self.rejoin = self.depart + self.ramp
         self.finish_brake = 4.0
-        remaining = RING_APPROACH[0] - self.return_start[0] - self.outbound.xy[0, -1]
-        self.arrival = self.rejoin + remaining / WALK_SPEED + self.finish_brake / 2
+        remaining = RING_APPROACH[0] - self.dock[0]
+        self.arrival = self.depart + remaining / WALK_SPEED + (self.ramp + self.finish_brake) / 2
         self.end = self.depart if interaction_only else self.arrival + 4.0
+        self.obstacle = obstacle if obstacle is not None else generate_obstacle()
 
-    def _arc(self, arc, u, origin):
-        xy = origin + arc.offset(u)
-        # 绿色标记只在停靠点附近引导机身下降至击掌高度。
-        weight = smooth(max(0, 1 - np.linalg.norm(xy - self.dock[:2]) / GUIDE_RADIUS))
-        height = ROBOT_START[2] + weight * (self.dock[2] - ROBOT_START[2])
-        return [*xy, height], arc.heading(u), "walk"
+    @staticmethod
+    def _distance(seconds, duration):
+        # 对平滑速度曲线积分，连接匀速段时加速度为零。
+        if seconds >= duration:
+            return WALK_SPEED * (seconds - duration / 2)
+        u = seconds / duration
+        return WALK_SPEED * duration * (u**3 - 0.5*u**4)
 
     def sample(self, time):
-        if time < self.entry:
-            return [ROBOT_START[0] + WALK_SPEED*time, *ROBOT_START[1:]], 0, "walk"
         if time < self.stop:
-            t = (time - self.entry) / self.inbound.duration
-            return self._arc(self.inbound, t*(2-t), [self.start_x, 0])
-        if time < self.depart:
-            return self.dock, self.inbound.heading(1), "idle" if time < self.wave else "wave"
-        if time < self.turn_end:
-            t = (time - self.depart) / self.turn.duration
-            return self._arc(self.turn, t, self.dock[:2])
-        if time < self.rejoin:
-            t = (time - self.turn_end) / self.return_duration
-            # 对三次平滑速度曲线积分，两端与相邻段的加速度匹配。
-            ramp = t**3 - 0.5*t**4
-            length = self.return_duration * (self.turn.exit_speed*t + (WALK_SPEED-self.turn.exit_speed)*ramp)
-            return self._arc(self.outbound, length / self.outbound.length, self.return_start)
-        if time < self.arrival:
-            left = self.arrival - time
-            distance = WALK_SPEED * (left - self.finish_brake/2)
-            if left < self.finish_brake:
-                u = left / self.finish_brake
-                distance = WALK_SPEED * self.finish_brake * (u**3 - 0.5*u**4)
-            return [RING_APPROACH[0] - distance, *RING_APPROACH[1:]], 2*math.pi, "walk"
-        action = "celebrate" if self.arrival + 0.5 <= time < self.end else "idle"
-        return RING_APPROACH, 2*math.pi, action
+            x = self.dock[0] - self._distance(self.stop - time, self.ramp)
+        elif time < self.depart:
+            return self.dock, 0.0, "idle" if time < self.wave else "wave"
+        elif time < self.rejoin:
+            x = self.dock[0] + self._distance(time - self.depart, self.ramp)
+        elif time + 1e-9 < self.arrival:
+            x = RING_APPROACH[0] - self._distance(self.arrival - time, self.finish_brake)
+        else:
+            action = "celebrate" if self.arrival + 0.5 <= time < self.end else "idle"
+            return RING_APPROACH, 0.0, action
+        y = ROBOT_START[1]
+        # 仅当障碍进入通行带才避让，通道边缘的随机障碍无需绕行。
+        if self.obstacle.y0 < y + 0.45 and self.obstacle.y1 > y - 0.45:
+            y += bypass_offset(x, self.obstacle)
+        return [x, y, ROBOT_START[2]], 0.0, "walk"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import mujoco
 import numpy as np
 
 from g1_arena import ArenaSimulation
@@ -51,6 +52,19 @@ class GroundTruthPerception:
                 key=lambda item: float(np.linalg.norm(item[1] - fan_hand)),
             )
             distance = float(np.linalg.norm(palm - fan_hand))
+            # 视觉网格不参与默认碰撞，直接查橡胶手凸包到观众掌面的有符号距离。
+            gap = None
+            if distance <= self.state.config.distance_m:
+                mesh = sim.model.mesh(f"{robot_hand}_rubber_hand").id
+                geom, = np.flatnonzero(
+                    (sim.model.geom_type == mujoco.mjtGeom.mjGEOM_MESH)
+                    & (sim.model.geom_dataid == mesh)
+                )
+                gap = mujoco.mj_geomDistance(
+                    sim.model, sim.data, geom, sim.model.geom(fan.hand_geom).id, 1.0, None
+                )
+                if not -1e-8 <= gap <= 1e-5:
+                    distance = float("inf")
             event = self.state.update(
                 timestamp=timestamp,
                 fan_id=fan.id,
@@ -61,6 +75,7 @@ class GroundTruthPerception:
                 confidence=1.0,
             )
             if event is not None:
+                event.metadata["surface_gap_m"] = gap
                 event.metadata["fan_hand"] = [float(value) for value in fan.hand]
                 event.metadata["robot_palm"] = [float(value) for value in palm]
                 events.append(event)

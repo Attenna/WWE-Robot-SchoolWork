@@ -114,7 +114,7 @@ def test_ground_truth_perception_emits_one_high_five() -> None:
         assert event.position == list(fan.hand)
         assert event.metadata["fan_id"] == fan.id
         assert event.metadata["hand"] == "raised"
-        assert event.metadata["robot_hand"] == "right"
+        assert event.metadata["robot_hand"] == "left"
         assert event.metadata["distance_m"] <= 0.30
 
         sim.submit_event(event)
